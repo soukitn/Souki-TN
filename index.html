@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Souki.tn | السوق التونسي</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f7f6;color:#183b32}
+header{background:#124b3b;color:white;padding:20px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo{font-size:29px;font-weight:bold}
+button,select,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:9px;padding:12px}
+.lang{background:white;color:#124b3b}
+.hero{text-align:center;padding:35px 15px;background:#e4f1e9}
+.hero h1{font-size:28px}
+.search{display:flex;max-width:600px;margin:20px auto;gap:8px}
+.search input{flex:1;min-width:0;padding:14px;border:1px solid #ddd;border-radius:9px}
+.primary{background:#e8b84e;color:#183b32;font-weight:bold}
+.categories{padding:20px;max-width:1100px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px}
+.category{background:white;padding:18px 8px;border-radius:12px;text-align:center;box-shadow:0 2px 8px #0000000b;cursor:pointer}
+.category span{display:block;font-size:30px;margin-bottom:8px}
+.category:hover{outline:2px solid #e8b84e}
+.products{max-width:1100px;margin:auto;padding:20px}
+.card{background:white;padding:20px;border-radius:12px;margin-top:15px}
+footer{text-align:center;background:#124b3b;color:white;padding:25px;margin-top:35px}
+.modal{display:none;background:white;padding:20px;border-radius:12px;max-width:500px;margin:20px auto;box-shadow:0 3px 15px #aaa}
+.modal input,.modal select{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:8px}
+.ad{background:white;padding:15px;border-radius:12px;margin:12px 0}
+.price{color:#168052;font-weight:bold}
+</style>
+</head>
+<body>
+
+<header>
+<div class="top">
+<div class="logo">Souki.tn 🇹🇳</div>
+<button class="lang" onclick="changeLang()" id="language">Français</button>
+</div>
+</header>
+
+<section class="hero">
+<h1 id="welcome">السوق التونسي بين يديك</h1>
+<p id="subtitle">بيع واشري بكل سهولة في تونس</p>
+<div class="search">
+<input id="search" placeholder="ابحث عن منتج...">
+<button class="primary" onclick="searchAds()" id="searchBtn">بحث</button>
+</div>
+<button class="primary" onclick="showForm()" id="sell">+ حط سلعتك للبيع</button>
+</section>
+
+<section class="categories">
+<h2 id="catTitle">تصفح حسب الأقسام</h2>
+<div class="grid" id="categories"></div>
+</section>
+
+<section class="products">
+<h2 id="adsTitle">أحدث الإعلانات</h2>
+<div id="ads">
+<div class="card" id="empty">كون أول واحد ينشر إعلان في Souki.tn!</div>
+</div>
+</section>
+
+<div class="modal" id="form">
+<h2 id="formTitle">أضف إعلانك</h2>
+<input id="productName" placeholder="اسم المنتج">
+<input id="price" type="number" placeholder="السعر بالدينار">
+<select id="categorySelect"></select>
+<input id="city" placeholder="الولاية">
+<input id="phone" placeholder="رقم الهاتف">
+<button class="primary" onclick="addAd()" id="publish">نشر الإعلان</button>
+<button onclick="hideForm()" id="cancel">إلغاء</button>
+</div>
+
+<footer>
+<strong>Souki.tn</strong>
+<p id="footerText">السوق التونسي للبيع والشراء</p>
+</footer>
+
+<script>
+const items=[
+["🛋️","أثاث","Meubles"],
+["🚗","سيارات","Voitures"],
+["🏍️","دراجات نارية","Motos"],
+["🚲","دراجات هوائية","Vélos"],
+["📱","هواتف","Téléphones"],
+["💻","حواسيب","Ordinateurs"],
+["🏠","عقارات","Immobilier"],
+["👕","ملابس","Vêtements"],
+["👟","أحذية","Chaussures"],
+["📺","أجهزة منزلية","Électroménager"],
+["🔌","إلكترونيات","Électronique"],
+["⚽","رياضة","Sport"],
+["🧸","أطفال","Enfants"],
+["🔧","أدوات ومعدات","Outils"],
+["📚","كتب","Livres"],
+["🌾","فلاحة","Agriculture"],
+["💼","خدمات","Services"],
+["📦","أخرى","Autres"]
+];
+
+let french=false;
+let selected="";
+let ads=[];
+
+function renderCategories(){
+const box=document.getElementById("categories");
+const select=document.getElementById("categorySelect");
+box.innerHTML="";
+select.innerHTML="";
+items.forEach(item=>{
+let name=french?item[2]:item[1];
+box.innerHTML+=`<div class="category" onclick="filterCategory('${item[1]}')"><span>${item[0]}</span>${name}</div>`;
+select.innerHTML+=`<option value="${item[1]}">${name}</option>`;
+});
+}
+
+function changeLang(){
+french=!french;
+document.documentElement.lang=french?"fr":"ar";
+document.documentElement.dir=french?"ltr":"rtl";
+document.getElementById("language").textContent=french?"العربية":"Français";
+document.getElementById("welcome").textContent=french?"Le marché tunisien à portée de main":"السوق التونسي بين يديك";
+document.getElementById("subtitle").textContent=french?"Achetez et vendez facilement en Tunisie":"بيع واشري بكل سهولة في تونس";
+document.getElementById("search").placeholder=french?"Rechercher un produit...":"ابحث عن منتج...";
+document.getElementById("searchBtn").textContent=french?"Chercher":"بحث";
+document.getElementById("sell").textContent=french?"+ Déposer une annonce":"+ حط سلعتك للبيع";
+document.getElementById("catTitle").textContent=french?"Catégories":"تصفح حسب الأقسام";
+document.getElementById("adsTitle").textContent=french?"Dernières annonces":"أحدث الإعلانات";
+document.getElementById("formTitle").textContent=french?"Ajouter une annonce":"أضف إعلانك";
+document.getElementById("publish").textContent=french?"Publier":"نشر الإعلان";
+document.getElementById("cancel").textContent=french?"Annuler":"إلغاء";
+document.getElementById("footerText").textContent=french?"Le marché tunisien":"السوق التونسي للبيع والشراء";
+renderCategories();
+renderAds();
+}
+
+function showForm(){document.getElementById("form").style.display="block"}
+function hideForm(){document.getElementById("form").style.display="none"}
+
+function addAd(){
+let name=document.getElementById("productName").value.trim();
+let price=document.getElementById("price").value;
+let category=document.getElementById("categorySelect").value;
+let city=document.getElementById("city").value.trim();
+let phone=document.getElementById("phone").value.trim();
+if(!name||!price||!city||!phone){alert(french?"Veuillez remplir tous les champs":"يرجى تعمير جميع الخانات");return}
+ads.unshift({name,price,category,city,phone});
+renderAds();
+hideForm();
+document.getElementById("productName").value="";
+document.getElementById("price").value="";
+document.getElementById("city").value="";
+document.getElementById("phone").value="";
+}
+
+function filterCategory(category){
+selected=category;
+renderAds();
+document.getElementById("adsTitle").textContent=french?"Annonces : "+items.find(x=>x[1]===category)[2]:"إعلانات: "+category;
+}
+
+function searchAds(){
+selected="";
+renderAds();
+}
+
+function renderAds(){
+let query=document.getElementById("search").value.toLowerCase();
+let list=ads.filter(ad=>(!selected||ad.category===selected)&&ad.name.toLowerCase().includes(query));
+document.getElementById("ads").innerHTML=list.length?list.map(ad=>`
+<div class="ad">
+<h3>${ad.name}</h3>
+<p>${ad.category} · ${ad.city}</p>
+<p class="price">${ad.price} DT</p>
+<a href="tel:${ad.phone}">${french?"Contacter le vendeur":"اتصل بالبائع"}: ${ad.phone}</a>
+</div>`).join(""):`<div class="card">${french?"Aucune annonce pour le moment":"لا توجد إعلانات حالياً"}</div>`;
+}
+
+renderCategories();
+</script>
+</body>
+</html>
