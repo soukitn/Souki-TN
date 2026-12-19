@@ -1,0 +1,10 @@
+{
+  "name": "Souki TN",
+  "short_name": "Souki",
+  "description": "السوق الإلكتروني التونسي",
+  "start_url": "/Souki-TN/",
+  "scope": "/Souki-TN/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#087f5b"
+}
