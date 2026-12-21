@@ -188,8 +188,44 @@ if(!name||!title||!category||!price||!description){
 msg.textContent='يرجى ملء جميع الخانات.';
 return;
 }
-msg.textContent='تم إعداد الإعلان تجريبيا. يلزم تفعيل باقة البائع وربط نظام الدفع قبل النشر الحقيقي.';
+
+let ad={
+name:name,
+title:title,
+category:category,
+price:Number(price),
+description:description
+};
+
+ads.push(ad);
+localStorage.setItem('soukiAds',JSON.stringify(ads));
+
+showAds(ads);
+
+msg.textContent='تم نشر إعلانك بنجاح! 🇹🇳';
+
+document.getElementById('sellerName').value='';
+document.getElementById('adTitle').value='';
+document.getElementById('adCategory').value='';
+document.getElementById('adPrice').value='';
+document.getElementById('adDescription').value='';
+
+document.getElementById('ads').scrollIntoView({behavior:'smooth'});
 }
+let name=document.getElementById('sellerName').value.trim();
+let title=document.getElementById('adTitle').value.trim();
+let category=document.getElementById('adCategory').value;
+let price=document.getElementById('adPrice').value;
+let description=document.getElementById('adDescription').value.trim();
+let msg=document.getElementById('adMessage');
+
+if(!name||!title||!category||!price||!description){
+msg.textContent='يرجى ملء جميع الخانات.';
+return;
+}
+msg.textContent='تم إعداد الإعلان تجريبيا. يلزم تفعيل باقة البائع وربط نظام الدفع قبل النشر الحقيقي.';
+}if(ads.length>0){
+showAds(ads);
 </script>
 </body>
 </html>
