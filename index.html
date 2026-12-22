@@ -3,44 +3,40 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#087f5b">
 <meta name="description" content="Souki TN - السوق التونسي بين يديك">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
 <title>Souki TN | السوق التونسي</title>
-
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f4f7f5;color:#222}
-header{background:#087f5b;color:white;padding:20px;text-align:center}
-.logo{font-size:30px;font-weight:bold}
-.logo span{color:#ff4545}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f7f5;color:#202b26}
+header{background:#087f5b;color:white;padding:22px 16px;text-align:center}
+header h1{margin:0;font-size:30px}
 header p{margin:8px 0 0}
-nav{display:flex;justify-content:space-around;background:white;padding:13px;position:sticky;top:0;box-shadow:0 2px 5px #ddd;z-index:5}
-nav a{color:#087f5b;text-decoration:none;font-weight:bold;font-size:13px}
-.container{padding:15px;max-width:850px;margin:auto}
-.search{width:100%;padding:14px;border:1px solid #ddd;border-radius:10px;font-size:16px;margin:10px 0}
-h2{color:#087f5b;font-size:21px}
-.categories{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.category{background:white;padding:15px 5px;text-align:center;border-radius:12px;box-shadow:0 2px 7px #ddd;cursor:pointer}
-.category span{font-size:27px;display:block;margin-bottom:8px}
-.category b{font-size:13px}
-.card{background:white;padding:17px;border-radius:12px;margin:12px 0;box-shadow:0 2px 7px #ddd}
-button{background:#087f5b;color:white;border:0;padding:12px 18px;border-radius:9px;font-size:15px;cursor:pointer}
-input,select,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:8px;font-size:15px}
-.price{color:#087f5b;font-weight:bold;font-size:19px}
-.small{color:#777;font-size:13px}
-footer{text-align:center;padding:25px;background:#087f5b;color:white;margin-top:25px}
+nav{display:flex;justify-content:center;gap:18px;padding:14px;background:white;flex-wrap:wrap}
+nav a{color:#087f5b;text-decoration:none;font-weight:bold}
+.container{max-width:950px;margin:auto;padding:16px}
+.search{width:100%;padding:14px;border:1px solid #ddd;border-radius:12px;font-size:16px}
+h2{color:#087f5b}
+.categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:10px}
+.category{background:white;border:1px solid #e4eae6;border-radius:12px;padding:15px 8px;text-align:center;cursor:pointer}
+.category:hover{background:#e6f4ed}
 .section{margin-top:25px}
+.card{background:white;padding:15px;border-radius:12px;margin:12px 0;box-shadow:0 2px 8px #0000000b}
+input,select,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:9px;font-size:15px}
+button{background:#087f5b;color:white;border:0;border-radius:9px;padding:12px 18px;font-size:15px;cursor:pointer}
+button:hover{background:#066849}
+.price{color:#087f5b;font-weight:bold}
+.muted{color:#68766e;font-size:13px}
+footer{text-align:center;padding:25px;color:#68766e}
+.hidden{display:none}
 </style>
 </head>
-
 <body>
 
 <header>
-<div class="logo">Souki <span>TN</span> 🇹🇳</div>
+<h1>🛒 Souki TN</h1>
 <p>السوق التونسي بين يديك</p>
 </header>
 
@@ -49,45 +45,43 @@ footer{text-align:center;padding:25px;background:#087f5b;color:white;margin-top:
 <a href="#categories">الأقسام</a>
 <a href="#ads">الإعلانات</a>
 <a href="#sell">أضف إعلان</a>
+<a href="#prices">الأسعار</a>
 </nav>
 
-<div class="container" id="home">
+<main class="container" id="home">
 
-<input class="search" id="search" placeholder="🔍 ابحث عن منتج أو إعلان..." oninput="searchAds()">
+<input class="search" id="search" placeholder="🔍 ابحث عن منتج أو إعلان..." oninput="renderAds()">
 
-<section id="categories" class="section">
+<section class="section" id="categories">
 <h2>تصفّح الأقسام</h2>
 <div class="categories">
-<div class="category" onclick="filterAds('سيارات')"><span>🚗</span><b>سيارات</b></div>
-<div class="category" onclick="filterAds('دراجات نارية')"><span>🏍️</span><b>دراجات نارية</b></div>
-<div class="category" onclick="filterAds('دراجات هوائية')"><span>🚲</span><b>دراجات هوائية</b></div>
-<div class="category" onclick="filterAds('هواتف')"><span>📱</span><b>هواتف</b></div>
-<div class="category" onclick="filterAds('أثاث')"><span>🛋️</span><b>أثاث</b></div>
-<div class="category" onclick="filterAds('عقارات')"><span>🏠</span><b>عقارات</b></div>
-<div class="category" onclick="filterAds('إلكترونيات')"><span>💻</span><b>إلكترونيات</b></div>
-<div class="category" onclick="filterAds('ملابس')"><span>👕</span><b>ملابس</b></div>
-<div class="category" onclick="filterAds('أخرى')"><span>📦</span><b>أخرى</b></div>
+<div class="category" onclick="filterCategory('سيارات')">🚗 سيارات</div>
+<div class="category" onclick="filterCategory('دراجات نارية')">🏍️ دراجات نارية</div>
+<div class="category" onclick="filterCategory('دراجات هوائية')">🚲 دراجات هوائية</div>
+<div class="category" onclick="filterCategory('هواتف')">📱 هواتف</div>
+<div class="category" onclick="filterCategory('أثاث')">🛋️ أثاث</div>
+<div class="category" onclick="filterCategory('عقارات')">🏠 عقارات</div>
+<div class="category" onclick="filterCategory('إلكترونيات')">💻 إلكترونيات</div>
+<div class="category" onclick="filterCategory('ملابس')">👕 ملابس</div>
+<div class="category" onclick="filterCategory('أخرى')">📦 أخرى</div>
 </div>
 </section>
 
-<section id="ads" class="section">
+<section class="section" id="ads">
 <h2>أحدث الإعلانات</h2>
-<div id="adList"></div>
+<div id="adsList"></div>
+<p id="empty" class="muted">ما فماش إعلانات حالياً. كن أول من يضيف إعلاناً!</p>
 </section>
 
-<section id="sell" class="section">
+<section class="section" id="sell">
 <h2>أضف إعلانك</h2>
 <div class="card">
-<p>لإضافة إعلان، اختر باقة البائع المناسبة:</p>
-<p>500 مليم / يوم</p>
-<p>7 دنانير / أسبوع</p>
-<p>30 دينارا / شهر (إعلانات دون حدود)</p>
-<p class="small">النشر التجريبي لا يتطلب دفعا حاليا.</p>
+<form id="adForm">
+<label>عنوان الإعلان</label>
+<input id="title" required maxlength="80" placeholder="مثلاً: هاتف للبيع">
 
-<input id="sellerName" placeholder="اسمك">
-<input id="adTitle" placeholder="عنوان الإعلان">
-
-<select id="adCategory">
+<label>القسم</label>
+<select id="category" required>
 <option value="">اختر القسم</option>
 <option>سيارات</option>
 <option>دراجات نارية</option>
@@ -100,139 +94,117 @@ footer{text-align:center;padding:25px;background:#087f5b;color:white;margin-top:
 <option>أخرى</option>
 </select>
 
-<input id="adPrice" type="number" min="0" placeholder="السعر بالدينار التونسي">
-<textarea id="adDescription" placeholder="وصف الإعلان"></textarea>
+<label>السعر بالدينار التونسي</label>
+<input id="price" type="number" min="0" required placeholder="مثلاً: 500">
 
-<button onclick="prepareAd()">نشر الإعلان</button>
-<p id="adMessage" class="small"></p>
+<label>الولاية أو المنطقة</label>
+<input id="location" required placeholder="مثلاً: تونس">
+
+<label>رقم الهاتف</label>
+<input id="phone" type="tel" required placeholder="رقم الهاتف">
+
+<label>تفاصيل الإعلان</label>
+<textarea id="description" rows="4" placeholder="اكتب تفاصيل المنتج..."></textarea>
+
+<button type="submit">نشر الإعلان</button>
+<p class="muted">هذه نسخة تجريبية: الإعلان يُحفظ على هذا الجهاز فقط.</p>
+</form>
 </div>
 </section>
 
-<section class="section">
-<h2>باقات الاستعمال</h2>
+<section class="section" id="prices">
+<h2>باقات Souki TN</h2>
 <div class="card">
-<h3>للمستخدمين</h3>
-<p>التصفح مجاني للجميع.</p>
-<p>500 مليم / 24 ساعة للتفاعل</p>
-<p>5 دنانير / أسبوع</p>
-<p>10 دنانير / شهر</p>
+<h3>👤 باقات التفاعل للمشتري</h3>
+<p>24 ساعة: <span class="price">500 مليم</span></p>
+<p>أسبوع: <span class="price">5 دنانير</span></p>
+<p>شهر: <span class="price">10 دنانير</span></p>
+<p class="muted">تصفّح الإعلانات مجاني. التفاعل المدفوع يتطلب تفعيل الاشتراك.</p>
 </div>
-
 <div class="card">
-<h3>للبائعين</h3>
-<p>500 مليم / يوم</p>
-<p>7 دنانير / أسبوع</p>
-<p>30 دينارا / شهر</p>
+<h3>🏪 باقات البائع</h3>
+<p>يوم: <span class="price">500 مليم</span></p>
+<p>أسبوع: <span class="price">7 دنانير</span></p>
+<p>شهر: <span class="price">30 ديناراً</span></p>
+<p class="muted">الباقة الشهرية تسمح بنشر إعلانات دون حدود خلال مدة الاشتراك.</p>
 </div>
-
-<p class="small">الأسعار المعروضة هي باقات المنصة المقترحة. الدفع الإلكتروني وتفعيل الاشتراكات يتطلبان ربط نظام دفع حقيقي.</p>
+<p class="muted">الأسعار معروضة للتعريف بالباقات. الدفع الإلكتروني وتفعيل الاشتراكات غير مفعّلين بعد.</p>
 </section>
 
-</div>
+</main>
 
 <footer>
-<strong>Souki TN 🇹🇳</strong>
-<p>السوق التونسي بين يديك</p>
-<p>© 2026 Souki TN</p>
+<strong>Souki TN</strong>
+<p>السوق التونسي بين يديك 🇹🇳</p>
 </footer>
 
 <script>
+let ads = JSON.parse(localStorage.getItem("soukiAds") || "[]");
+let selectedCategory = "";
 
-let ads = JSON.parse(localStorage.getItem('soukiAds') || '[]');
-
-function showAds(items){
-const list = document.getElementById('adList');
-list.innerHTML = '';
-
-if(items.length === 0){
-list.innerHTML = '<div class="card">لا توجد إعلانات حاليا.</div>';
-return;
+function saveAds(){
+ localStorage.setItem("soukiAds",JSON.stringify(ads));
 }
 
-items.forEach(ad => {
-let card = document.createElement('div');
-card.className = 'card';
+function renderAds(){
+ const list=document.getElementById("adsList");
+ const search=document.getElementById("search").value.trim().toLowerCase();
+ list.innerHTML="";
+ const filtered=ads.filter(ad=>{
+  const matchesSearch=(ad.title+" "+ad.category+" "+ad.location).toLowerCase().includes(search);
+  const matchesCategory=!selectedCategory||ad.category===selectedCategory;
+  return matchesSearch&&matchesCategory;
+ });
+ document.getElementById("empty").style.display=filtered.length?"none":"block";
+ filtered.forEach(ad=>{
+  const card=document.createElement("div");
+  card.className="card";
+  const title=document.createElement("h3");
+  title.textContent=ad.title;
+  const category=document.createElement("p");
+  category.textContent="القسم: "+ad.category;
+  const price=document.createElement("p");
+  price.className="price";
+  price.textContent=ad.price+" د.ت";
+  const location=document.createElement("p");
+  location.textContent="📍 "+ad.location;
+  const description=document.createElement("p");
+  description.textContent=ad.description||"";
+  const phone=document.createElement("p");
+  phone.textContent="الهاتف: "+ad.phone;
+  card.append(title,category,price,location,description,phone);
+  list.appendChild(card);
+ });
+}
 
-let title = document.createElement('h3');
-title.textContent = ad.title;
+function filterCategory(category){
+ selectedCategory=category;
+ document.getElementById("search").value="";
+ renderAds();
+ document.getElementById("ads").scrollIntoView({behavior:"smooth"});
+}
 
-let seller = document.createElement('p');
-seller.textContent = 'البائع: ' + ad.name;
-
-let category = document.createElement('p');
-category.textContent = ad.category;
-
-let price = document.createElement('p');
-price.className = 'price';
-price.textContent = ad.price + ' د.ت';
-
-let desc = document.createElement('p');
-desc.textContent = ad.description;
-
-card.append(title,seller,category,price,desc);
-list.appendChild(card);
+document.getElementById("adForm").addEventListener("submit",function(e){
+ e.preventDefault();
+ const ad={
+  title:document.getElementById("title").value.trim(),
+  category:document.getElementById("category").value,
+  price:document.getElementById("price").value,
+  location:document.getElementById("location").value.trim(),
+  phone:document.getElementById("phone").value.trim(),
+  description:document.getElementById("description").value.trim()
+ };
+ ads.unshift(ad);
+ saveAds();
+ this.reset();
+ selectedCategory="";
+ renderAds();
+ alert("تمت إضافة الإعلان على هذا الجهاز بنجاح!");
+ document.getElementById("ads").scrollIntoView({behavior:"smooth"});
 });
-}
 
-function searchAds(){
-let q = document.getElementById('search').value.toLowerCase();
-
-showAds(ads.filter(a =>
-(a.title + ' ' + a.category + ' ' + a.description + ' ' + a.name).toLowerCase().includes(q)
-));
-}
-
-function filterAds(category){
-document.getElementById('search').value = category;
-showAds(ads.filter(a => a.category === category));
-document.getElementById('ads').scrollIntoView({behavior:'smooth'});
-}
-
-function prepareAd(){
-
-let name = document.getElementById('sellerName').value.trim();
-let title = document.getElementById('adTitle').value.trim();
-let category = document.getElementById('adCategory').value;
-let price = document.getElementById('adPrice').value;
-let description = document.getElementById('adDescription').value.trim();
-let msg = document.getElementById('adMessage');
-
-if(!name || !title || !category || price === '' || !description){
-msg.textContent = 'يرجى ملء جميع الخانات.';
-return;
-}
-
-if(Number(price) < 0){
-msg.textContent = 'يرجى إدخال سعر صحيح.';
-return;
-}
-
-let ad = {
-name:name,
-title:title,
-category:category,
-price:Number(price),
-description:description
-};
-
-ads.push(ad);
-localStorage.setItem('soukiAds', JSON.stringify(ads));
-
-showAds(ads);
-
-msg.textContent = 'تم نشر إعلانك بنجاح! 🇹🇳';
-
-document.getElementById('sellerName').value = '';
-document.getElementById('adTitle').value = '';
-document.getElementById('adCategory').value = '';
-document.getElementById('adPrice').value = '';
-document.getElementById('adDescription').value = '';
-
-document.getElementById('ads').scrollIntoView({behavior:'smooth'});
-}
-
-showAds(ads);
-
+renderAds();
 </script>
+
 </body>
 </html>
