@@ -105,7 +105,7 @@ footer{text-align:center;padding:25px;color:#68766e}
 <label>الولاية أو المنطقة</label>
 <input id="location" required placeholder="مثلاً: تونس">
 
-<label>رقم الهاتف</label>
+<label>رقم الهاتف (لا يظهر للزوار حالياً)</label>
 <input id="phone" type="tel" required placeholder="رقم الهاتف">
 
 <label>تفاصيل الإعلان</label>
@@ -179,7 +179,7 @@ async function loadAds() {
 
   try {
     const { data, error } = await supabaseClient
-      .from("ads")
+      .from("ads_public")
       .select("*")
       .order("created_at", { ascending: false });
 
@@ -234,10 +234,11 @@ function renderAds() {
     const description = document.createElement("p");
     description.textContent = ad.description || "";
 
-    const phone = document.createElement("p");
-    phone.textContent = "الهاتف: " + ad.phone;
+    const phoneNotice = document.createElement("p");
+    phoneNotice.className = "muted";
+    phoneNotice.textContent = "🔒 رقم الهاتف متاح للمشتركين بعد تفعيل الدفع.";
 
-    card.append(title, category, price, location, description, phone);
+    card.append(title, category, price, location, description, phoneNotice);
     list.appendChild(card);
   });
 }
@@ -273,10 +274,9 @@ document.getElementById("adForm").addEventListener("submit", async function(e) {
       description: document.getElementById("description").value.trim()
     };
 
-    const { data, error } = await supabaseClient
+    const { error } = await supabaseClient
       .from("ads")
-      .insert([ad])
-      .select();
+      .insert([ad]);
 
     if (error) throw error;
 
