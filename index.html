@@ -31,7 +31,7 @@ button:disabled{opacity:.6}
 .price{color:#087f5b;font-weight:bold}
 .muted{color:#68766e;font-size:13px}
 footer{text-align:center;padding:25px;color:#68766e}
-.status{padding:12px;border-radius:9px;margin:10px 0;background:#e6f4ed}
+.status{padding:12px;border-radius:9px;margin:10px 0;background:#e6f4ed;white-space:pre-wrap;overflow-wrap:anywhere}
 .error{background:#ffe8e8;color:#a00000}
 </style>
 </head>
@@ -53,7 +53,7 @@ footer{text-align:center;padding:25px;color:#68766e}
 
 <main class="container" id="home">
 
-<input class="search" id="search" placeholder="🔍 ابحث عن منتج أو إعلان..." oninput="renderAds()">
+<input class="search" id="search" placeholder="🔍 ابحث عن منتج أو إعلان...">
 
 <section class="section" id="categories">
 <h2>تصفّح الأقسام</h2>
@@ -74,7 +74,7 @@ footer{text-align:center;padding:25px;color:#68766e}
 <h2>أحدث الإعلانات</h2>
 <p id="loading" class="muted">جاري تحميل الإعلانات...</p>
 <div id="adsList"></div>
-<p id="empty" class="muted" style="display:none">ما فماش إعلانات حالياً. كن أول من يضيف إعلاناً!</p>
+<p id="empty" class="muted" style="display:none">ما فماش إعلانات حالياً.</p>
 </section>
 
 <section class="section" id="sell">
@@ -113,6 +113,7 @@ footer{text-align:center;padding:25px;color:#68766e}
 
 <button type="submit" id="publishBtn">نشر الإعلان</button>
 <p id="formStatus" class="muted"></p>
+
 </form>
 </div>
 </section>
@@ -136,7 +137,7 @@ footer{text-align:center;padding:25px;color:#68766e}
 <p class="muted">الباقة الشهرية تسمح بنشر إعلانات دون حدود خلال مدة الاشتراك.</p>
 </div>
 
-<p class="muted">الأسعار معروضة للتعريف بالباقات. الدفع الإلكتروني وتفعيل الاشتراكات غير مفعّلين بعد.</p>
+<p class="muted">الدفع الإلكتروني وتفعيل الاشتراكات غير مفعّلين بعد.</p>
 </section>
 
 </main>
@@ -150,62 +151,67 @@ footer{text-align:center;padding:25px;color:#68766e}
 
 <script>
 const SUPABASE_URL = "https://dhkvtmrmdyjvcuapakdb.supabase.co";
-
 const SUPABASE_KEY = "sb_publishable_tBBMRhThT5IGQEpSDkQQww_qv9Ue8A-";
 
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
+let supabaseClient = null;
 let ads = [];
 let selectedCategory = "";
 
+const loading = document.getElementById("loading");
+const empty = document.getElementById("empty");
+const list = document.getElementById("adsList");
+const status = document.getElementById("formStatus");
+const button = document.getElementById("publishBtn");
+
+function showError(message) {
+  status.className = "status error";
+  status.textContent = "خطأ: " + message;
+}
+
+function showSuccess(message) {
+  status.className = "status";
+  status.textContent = message;
+}
+
 async function loadAds() {
-  document.getElementById("loading").style.display = "block";
+  loading.style.display = "block";
+  empty.style.display = "none";
 
-  const { data, error } = await supabaseClient
-    .from("ads")
-    .select("*")
-    .order("created_at", { ascending: false });
+  try {
+    const { data, error } = await supabaseClient
+      .from("ads")
+      .select("*")
+      .order("created_at", { ascending: false });
 
-  document.getElementById("loading").style.display = "none";
+    if (error) throw error;
 
-  if (error) {
-    document.getElementById("empty").style.display = "block";
-    document.getElementById("empty").textContent =
-      "تعذّر تحميل الإعلانات. تحقق من الاتصال بقاعدة البيانات.";
+    ads = data || [];
+    renderAds();
+
+  } catch (error) {
+    empty.style.display = "block";
+    empty.textContent = "خطأ في تحميل الإعلانات: " + error.message;
     console.error(error);
-    return;
+  } finally {
+    loading.style.display = "none";
   }
-
-  ads = data || [];
-  renderAds();
 }
 
 function renderAds() {
-  const list = document.getElementById("adsList");
-  const search = document.getElementById("search").value.trim().toLowerCase();
-
   list.innerHTML = "";
 
+  const search = document.getElementById("search").value.trim().toLowerCase();
+
   const filtered = ads.filter(ad => {
-    const matchesSearch =
-      (ad.title + " " + ad.category + " " + ad.location)
-      .toLowerCase().includes(search);
-
-    const matchesCategory =
-      !selectedCategory || ad.category === selectedCategory;
-
-    return matchesSearch && matchesCategory;
+    const text = (ad.title + " " + ad.category + " " + ad.location).toLowerCase();
+    return text.includes(search) &&
+      (!selectedCategory || ad.category === selectedCategory);
   });
 
-  document.getElementById("empty").style.display =
-    filtered.length ? "none" : "block";
+  empty.style.display = filtered.length ? "none" : "block";
 
   if (!filtered.length) {
-    document.getElementById("empty").textContent =
-      "ما فماش إعلانات حالياً. كن أول من يضيف إعلاناً!";
+    empty.textContent = "ما فماش إعلانات حالياً. كن أول من يضيف إعلاناً!";
   }
 
   filtered.forEach(ad => {
@@ -243,51 +249,73 @@ function filterCategory(category) {
   document.getElementById("ads").scrollIntoView({behavior:"smooth"});
 }
 
+document.getElementById("search").addEventListener("input", renderAds);
+
 document.getElementById("adForm").addEventListener("submit", async function(e) {
   e.preventDefault();
 
-  const button = document.getElementById("publishBtn");
-  const status = document.getElementById("formStatus");
+  if (!supabaseClient) {
+    showError("مكتبة الاتصال بقاعدة البيانات لم تعمل. حدّث الصفحة وحاول مجدداً.");
+    return;
+  }
 
   button.disabled = true;
   button.textContent = "جاري النشر...";
   status.textContent = "";
 
-  const ad = {
-    title: document.getElementById("title").value.trim(),
-    category: document.getElementById("category").value,
-    price: Number(document.getElementById("price").value),
-    location: document.getElementById("location").value.trim(),
-    phone: document.getElementById("phone").value.trim(),
-    description: document.getElementById("description").value.trim()
-  };
+  try {
+    const ad = {
+      title: document.getElementById("title").value.trim(),
+      category: document.getElementById("category").value,
+      price: Number(document.getElementById("price").value),
+      location: document.getElementById("location").value.trim(),
+      phone: document.getElementById("phone").value.trim(),
+      description: document.getElementById("description").value.trim()
+    };
 
-  const { error } = await supabaseClient
-    .from("ads")
-    .insert([ad]);
+    const { data, error } = await supabaseClient
+      .from("ads")
+      .insert([ad])
+      .select();
 
-  button.disabled = false;
-  button.textContent = "نشر الإعلان";
+    if (error) throw error;
 
-  if (error) {
-    status.className = "muted error";
-    status.textContent = "لم يتم نشر الإعلان. حاول مرة أخرى.";
-    console.error(error);
-    return;
+    this.reset();
+    selectedCategory = "";
+
+    showSuccess("تم نشر إعلانك بنجاح! ❤️");
+
+    await loadAds();
+
+    document.getElementById("ads").scrollIntoView({behavior:"smooth"});
+
+  } catch (error) {
+    console.error("Supabase publish error:", error);
+    showError(error.message || error.details || "خطأ غير معروف");
+  } finally {
+    button.disabled = false;
+    button.textContent = "نشر الإعلان";
   }
-
-  this.reset();
-  selectedCategory = "";
-
-  status.className = "status";
-  status.textContent = "تم نشر إعلانك بنجاح! ❤️";
-
-  await loadAds();
-
-  document.getElementById("ads").scrollIntoView({behavior:"smooth"});
 });
 
-loadAds();
+try {
+  if (!window.supabase) {
+    throw new Error("لم يتم تحميل مكتبة Supabase. تحقق من اتصال الإنترنت.");
+  }
+
+  supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  loadAds();
+
+} catch (error) {
+  loading.style.display = "none";
+  empty.style.display = "block";
+  empty.textContent = "خطأ في الاتصال: " + error.message;
+  console.error(error);
+}
 </script>
 
 </body>
