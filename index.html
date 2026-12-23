@@ -8,6 +8,7 @@
 <meta name="description" content="Souki TN - السوق التونسي بين يديك">
 <link rel="manifest" href="manifest.json">
 <title>Souki TN | السوق التونسي</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f4f7f5;color:#202b26}
@@ -26,13 +27,15 @@ h2{color:#087f5b}
 .card{background:white;padding:15px;border-radius:12px;margin:12px 0;box-shadow:0 2px 8px #0000000b}
 input,select,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:9px;font-size:15px}
 button{background:#087f5b;color:white;border:0;border-radius:9px;padding:12px 18px;font-size:15px;cursor:pointer}
-button:hover{background:#066849}
+button:disabled{opacity:.6}
 .price{color:#087f5b;font-weight:bold}
 .muted{color:#68766e;font-size:13px}
 footer{text-align:center;padding:25px;color:#68766e}
-.hidden{display:none}
+.status{padding:12px;border-radius:9px;margin:10px 0;background:#e6f4ed}
+.error{background:#ffe8e8;color:#a00000}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -69,14 +72,16 @@ footer{text-align:center;padding:25px;color:#68766e}
 
 <section class="section" id="ads">
 <h2>أحدث الإعلانات</h2>
+<p id="loading" class="muted">جاري تحميل الإعلانات...</p>
 <div id="adsList"></div>
-<p id="empty" class="muted">ما فماش إعلانات حالياً. كن أول من يضيف إعلاناً!</p>
+<p id="empty" class="muted" style="display:none">ما فماش إعلانات حالياً. كن أول من يضيف إعلاناً!</p>
 </section>
 
 <section class="section" id="sell">
 <h2>أضف إعلانك</h2>
 <div class="card">
 <form id="adForm">
+
 <label>عنوان الإعلان</label>
 <input id="title" required maxlength="80" placeholder="مثلاً: هاتف للبيع">
 
@@ -106,14 +111,15 @@ footer{text-align:center;padding:25px;color:#68766e}
 <label>تفاصيل الإعلان</label>
 <textarea id="description" rows="4" placeholder="اكتب تفاصيل المنتج..."></textarea>
 
-<button type="submit">نشر الإعلان</button>
-<p class="muted">هذه نسخة تجريبية: الإعلان يُحفظ على هذا الجهاز فقط.</p>
+<button type="submit" id="publishBtn">نشر الإعلان</button>
+<p id="formStatus" class="muted"></p>
 </form>
 </div>
 </section>
 
 <section class="section" id="prices">
 <h2>باقات Souki TN</h2>
+
 <div class="card">
 <h3>👤 باقات التفاعل للمشتري</h3>
 <p>24 ساعة: <span class="price">500 مليم</span></p>
@@ -121,6 +127,7 @@ footer{text-align:center;padding:25px;color:#68766e}
 <p>شهر: <span class="price">10 دنانير</span></p>
 <p class="muted">تصفّح الإعلانات مجاني. التفاعل المدفوع يتطلب تفعيل الاشتراك.</p>
 </div>
+
 <div class="card">
 <h3>🏪 باقات البائع</h3>
 <p>يوم: <span class="price">500 مليم</span></p>
@@ -128,6 +135,7 @@ footer{text-align:center;padding:25px;color:#68766e}
 <p>شهر: <span class="price">30 ديناراً</span></p>
 <p class="muted">الباقة الشهرية تسمح بنشر إعلانات دون حدود خلال مدة الاشتراك.</p>
 </div>
+
 <p class="muted">الأسعار معروضة للتعريف بالباقات. الدفع الإلكتروني وتفعيل الاشتراكات غير مفعّلين بعد.</p>
 </section>
 
@@ -138,72 +146,148 @@ footer{text-align:center;padding:25px;color:#68766e}
 <p>السوق التونسي بين يديك 🇹🇳</p>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
-let ads = JSON.parse(localStorage.getItem("soukiAds") || "[]");
+const SUPABASE_URL = "https://dhkvtmrmdyjvcuapakdb.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_tBBMRhThT5IGQEpSDkQQww_qv9Ue8A-";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let ads = [];
 let selectedCategory = "";
 
-function saveAds(){
- localStorage.setItem("soukiAds",JSON.stringify(ads));
+async function loadAds() {
+  document.getElementById("loading").style.display = "block";
+
+  const { data, error } = await supabaseClient
+    .from("ads")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  document.getElementById("loading").style.display = "none";
+
+  if (error) {
+    document.getElementById("empty").style.display = "block";
+    document.getElementById("empty").textContent =
+      "تعذّر تحميل الإعلانات. تحقق من الاتصال بقاعدة البيانات.";
+    console.error(error);
+    return;
+  }
+
+  ads = data || [];
+  renderAds();
 }
 
-function renderAds(){
- const list=document.getElementById("adsList");
- const search=document.getElementById("search").value.trim().toLowerCase();
- list.innerHTML="";
- const filtered=ads.filter(ad=>{
-  const matchesSearch=(ad.title+" "+ad.category+" "+ad.location).toLowerCase().includes(search);
-  const matchesCategory=!selectedCategory||ad.category===selectedCategory;
-  return matchesSearch&&matchesCategory;
- });
- document.getElementById("empty").style.display=filtered.length?"none":"block";
- filtered.forEach(ad=>{
-  const card=document.createElement("div");
-  card.className="card";
-  const title=document.createElement("h3");
-  title.textContent=ad.title;
-  const category=document.createElement("p");
-  category.textContent="القسم: "+ad.category;
-  const price=document.createElement("p");
-  price.className="price";
-  price.textContent=ad.price+" د.ت";
-  const location=document.createElement("p");
-  location.textContent="📍 "+ad.location;
-  const description=document.createElement("p");
-  description.textContent=ad.description||"";
-  const phone=document.createElement("p");
-  phone.textContent="الهاتف: "+ad.phone;
-  card.append(title,category,price,location,description,phone);
-  list.appendChild(card);
- });
+function renderAds() {
+  const list = document.getElementById("adsList");
+  const search = document.getElementById("search").value.trim().toLowerCase();
+
+  list.innerHTML = "";
+
+  const filtered = ads.filter(ad => {
+    const matchesSearch =
+      (ad.title + " " + ad.category + " " + ad.location)
+      .toLowerCase().includes(search);
+
+    const matchesCategory =
+      !selectedCategory || ad.category === selectedCategory;
+
+    return matchesSearch && matchesCategory;
+  });
+
+  document.getElementById("empty").style.display =
+    filtered.length ? "none" : "block";
+
+  if (!filtered.length) {
+    document.getElementById("empty").textContent =
+      "ما فماش إعلانات حالياً. كن أول من يضيف إعلاناً!";
+  }
+
+  filtered.forEach(ad => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const title = document.createElement("h3");
+    title.textContent = ad.title;
+
+    const category = document.createElement("p");
+    category.textContent = "القسم: " + ad.category;
+
+    const price = document.createElement("p");
+    price.className = "price";
+    price.textContent = ad.price + " د.ت";
+
+    const location = document.createElement("p");
+    location.textContent = "📍 " + ad.location;
+
+    const description = document.createElement("p");
+    description.textContent = ad.description || "";
+
+    const phone = document.createElement("p");
+    phone.textContent = "الهاتف: " + ad.phone;
+
+    card.append(title, category, price, location, description, phone);
+    list.appendChild(card);
+  });
 }
 
-function filterCategory(category){
- selectedCategory=category;
- document.getElementById("search").value="";
- renderAds();
- document.getElementById("ads").scrollIntoView({behavior:"smooth"});
+function filterCategory(category) {
+  selectedCategory = category;
+  document.getElementById("search").value = "";
+  renderAds();
+  document.getElementById("ads").scrollIntoView({behavior:"smooth"});
 }
 
-document.getElementById("adForm").addEventListener("submit",function(e){
- e.preventDefault();
- const ad={
-  title:document.getElementById("title").value.trim(),
-  category:document.getElementById("category").value,
-  price:document.getElementById("price").value,
-  location:document.getElementById("location").value.trim(),
-  phone:document.getElementById("phone").value.trim(),
-  description:document.getElementById("description").value.trim()
- };
- ads.unshift(ad);
- saveAds();
- this.reset();
- selectedCategory="";
- renderAds();
- alert("تمت إضافة الإعلان على هذا الجهاز بنجاح!");
- document.getElementById("ads").scrollIntoView({behavior:"smooth"});
+document.getElementById("adForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const button = document.getElementById("publishBtn");
+  const status = document.getElementById("formStatus");
+
+  button.disabled = true;
+  button.textContent = "جاري النشر...";
+  status.textContent = "";
+
+  const ad = {
+    title: document.getElementById("title").value.trim(),
+    category: document.getElementById("category").value,
+    price: Number(document.getElementById("price").value),
+    location: document.getElementById("location").value.trim(),
+    phone: document.getElementById("phone").value.trim(),
+    description: document.getElementById("description").value.trim()
+  };
+
+  const { error } = await supabaseClient
+    .from("ads")
+    .insert([ad]);
+
+  button.disabled = false;
+  button.textContent = "نشر الإعلان";
+
+  if (error) {
+    status.className = "muted error";
+    status.textContent = "لم يتم نشر الإعلان. حاول مرة أخرى.";
+    console.error(error);
+    return;
+  }
+
+  this.reset();
+  selectedCategory = "";
+
+  status.className = "status";
+  status.textContent = "تم نشر إعلانك بنجاح! ❤️";
+
+  await loadAds();
+
+  document.getElementById("ads").scrollIntoView({behavior:"smooth"});
 });
 
-renderAds();
+loadAds();
 </script>
 
 </body>
