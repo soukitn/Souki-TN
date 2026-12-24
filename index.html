@@ -91,11 +91,13 @@ footer{text-align:center;padding:25px;color:#68766e}
 <button type="button" id="signupBtn">إنشاء حساب</button>
 <button type="button" id="loginBtn" class="secondary">تسجيل الدخول</button>
 </div>
+
 <div id="loggedIn" style="display:none">
 <p>مرحباً بك ❤️</p>
 <p id="userEmail" class="muted"></p>
 <button type="button" id="logoutBtn" class="secondary">تسجيل الخروج</button>
 </div>
+
 <p id="authStatus" class="muted"></p>
 </div>
 </section>
@@ -105,6 +107,7 @@ footer{text-align:center;padding:25px;color:#68766e}
 <div class="card">
 <p class="muted">يلزمك تسجيل الدخول قبل نشر إعلان.</p>
 <form id="adForm">
+
 <label>عنوان الإعلان</label>
 <input id="title" required maxlength="80" placeholder="مثلاً: هاتف للبيع">
 
@@ -142,6 +145,7 @@ footer{text-align:center;padding:25px;color:#68766e}
 
 <section class="section" id="prices">
 <h2>باقات Souki TN</h2>
+
 <div class="card">
 <h3>👤 باقات التفاعل</h3>
 <p>24 ساعة: <span class="price">500 مليم</span></p>
@@ -149,6 +153,7 @@ footer{text-align:center;padding:25px;color:#68766e}
 <p>شهر: <span class="price">10 دنانير</span></p>
 <p class="muted">تصفّح الإعلانات مجاني. التفاعل المدفوع يتطلب تفعيل الاشتراك.</p>
 </div>
+
 <div class="card">
 <h3>🏪 باقات النشر</h3>
 <p>يوم: <span class="price">500 مليم</span></p>
@@ -156,6 +161,7 @@ footer{text-align:center;padding:25px;color:#68766e}
 <p>شهر: <span class="price">30 ديناراً</span></p>
 <p class="muted">الباقة الشهرية تسمح بنشر إعلانات دون حدود خلال مدة الاشتراك.</p>
 </div>
+
 <p class="muted">الدفع الإلكتروني وتفعيل الاشتراكات غير مفعّلين بعد. النشر في هذه النسخة التجريبية متاح للحسابات المسجّلة.</p>
 </section>
 
@@ -282,6 +288,7 @@ function filterCategory(category){
 
 document.getElementById("search").addEventListener("input",renderAds);
 
+/* إنشاء حساب مع توجيه تأكيد البريد إلى Souki TN */
 document.getElementById("signupBtn").addEventListener("click",async()=>{
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
@@ -297,7 +304,10 @@ document.getElementById("signupBtn").addEventListener("click",async()=>{
   try{
     const {data,error} = await supabaseClient.auth.signUp({
       email,
-      password
+      password,
+      options: {
+        emailRedirectTo: window.location.origin + window.location.pathname
+      }
     });
 
     if(error) throw error;
@@ -306,7 +316,7 @@ document.getElementById("signupBtn").addEventListener("click",async()=>{
       updateAccount(data.session.user);
       showMessage(authStatus,"تم إنشاء حسابك والدخول بنجاح ❤️");
     }else{
-      showMessage(authStatus,"تم إرسال رسالة تأكيد إلى بريدك الإلكتروني. افتح الرسالة وأكّد حسابك، ثم سجّل الدخول.");
+      showMessage(authStatus,"تم إرسال رسالة تأكيد إلى بريدك الإلكتروني. افتح الرسالة واضغط على رابط التأكيد، ثم ارجع إلى Souki TN وسجّل الدخول.");
     }
 
   }catch(error){
@@ -316,6 +326,7 @@ document.getElementById("signupBtn").addEventListener("click",async()=>{
   }
 });
 
+/* تسجيل الدخول */
 document.getElementById("loginBtn").addEventListener("click",async()=>{
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
@@ -346,6 +357,7 @@ document.getElementById("loginBtn").addEventListener("click",async()=>{
   }
 });
 
+/* تسجيل الخروج */
 document.getElementById("logoutBtn").addEventListener("click",async()=>{
   const {error} = await supabaseClient.auth.signOut();
 
@@ -358,6 +370,7 @@ document.getElementById("logoutBtn").addEventListener("click",async()=>{
   showMessage(authStatus,"تم تسجيل الخروج.");
 });
 
+/* نشر إعلان */
 document.getElementById("adForm").addEventListener("submit",async function(e){
   e.preventDefault();
 
@@ -404,6 +417,7 @@ document.getElementById("adForm").addEventListener("submit",async function(e){
   }
 });
 
+/* تشغيل التطبيق */
 async function start(){
   if(!window.supabase){
     throw new Error("لم يتم تحميل مكتبة Supabase. تحقق من الإنترنت.");
