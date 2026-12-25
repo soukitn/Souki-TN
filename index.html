@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -144,22 +143,29 @@ footer{text-align:center;padding:25px;color:#68766e}
 </section>
 
 <section class="section" id="prices">
-<h2>باقات Souki TN</h2>
+<h2>اشتراكات Souki TN</h2>
 
 <div class="card">
-<h3>👤 باقات التفاعل</h3>
+<h3>⭐ اشتراك موحّد للجميع</h3>
 <p>24 ساعة: <span class="price">500 مليم</span></p>
-<p>أسبوع: <span class="price">5 دنانير</span></p>
-<p>شهر: <span class="price">10 دنانير</span></p>
-<p class="muted">تصفّح الإعلانات مجاني. التفاعل المدفوع يتطلب تفعيل الاشتراك.</p>
+<p>7 أيام: <span class="price">5 دنانير</span></p>
+<p>30 يوماً: <span class="price">10 دنانير</span></p>
 </div>
 
 <div class="card">
-<h3>🏪 باقات النشر</h3>
-<p>يوم: <span class="price">500 مليم</span></p>
-<p>أسبوع: <span class="price">7 دنانير</span></p>
-<p>شهر: <span class="price">30 ديناراً</span></p>
-<p class="muted">الباقة الشهرية تسمح بنشر إعلانات دون حدود خلال مدة الاشتراك.</p>
+<h3>ماذا يمنحك الاشتراك؟</h3>
+<p>✅ التفاعل مع أصحاب الإعلانات.</p>
+<p>✅ نشر الإعلانات.</p>
+<p>✅ الوصول إلى الخدمات المدفوعة.</p>
+<p>✅ نفس الاشتراك للبائع والمشتري.</p>
+</div>
+
+<div class="card">
+<h3>معلومات مهمة</h3>
+<p>👀 تصفّح ومشاهدة الإعلانات مجاني للجميع دون حساب.</p>
+<p>⏳ يبدأ الاشتراك من لحظة تأكيد الدفع.</p>
+<p>🔄 إذا جدّدت قبل انتهاء اشتراكك، تُضاف المدة الجديدة بعد نهاية الاشتراك الحالي.</p>
+<p>🔒 لا يوجد تجديد تلقائي دون موافقتك.</p>
 </div>
 
 <p class="muted">الدفع الإلكتروني وتفعيل الاشتراكات غير مفعّلين بعد. النشر في هذه النسخة التجريبية متاح للحسابات المسجّلة.</p>
@@ -288,7 +294,7 @@ function filterCategory(category){
 
 document.getElementById("search").addEventListener("input",renderAds);
 
-/* إنشاء حساب مع توجيه تأكيد البريد إلى Souki TN */
+/* إنشاء حساب */
 document.getElementById("signupBtn").addEventListener("click",async()=>{
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
