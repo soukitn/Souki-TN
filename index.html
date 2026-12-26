@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -33,6 +34,16 @@ button:disabled{opacity:.6}
 footer{text-align:center;padding:25px;color:#68766e}
 .status{padding:12px;border-radius:9px;margin:10px 0;background:#e6f4ed;white-space:pre-wrap;overflow-wrap:anywhere}
 .error{background:#ffe8e8;color:#a00000}
+
+.ad-card{cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
+.ad-card:active{transform:scale(.99)}
+.ad-card:focus{outline:2px solid #087f5b;outline-offset:2px}
+.modal-backdrop{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:16px;z-index:9999}
+.modal-backdrop.open{display:flex}
+.ad-modal{background:white;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:16px;padding:20px;position:relative;box-shadow:0 10px 40px #0003}
+.modal-close{position:sticky;top:0;float:left;background:#52665b;padding:8px 13px;margin:-5px 0 8px 8px}
+.ad-modal h2{clear:both;margin-top:12px}
+.modal-phone{background:#f4f7f5;padding:12px;border-radius:10px;color:#68766e}
 </style>
 </head>
 
@@ -173,6 +184,19 @@ footer{text-align:center;padding:25px;color:#68766e}
 
 </main>
 
+<div id="adModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+<div class="ad-modal">
+<button type="button" class="modal-close" id="closeAdModal" aria-label="إغلاق">✕ إغلاق</button>
+<h2 id="modalTitle">تفاصيل الإعلان</h2>
+<p id="modalCategory" class="muted"></p>
+<p id="modalPrice" class="price"></p>
+<p id="modalLocation"></p>
+<h3>الوصف</h3>
+<p id="modalDescription"></p>
+<p class="modal-phone">🔒 رقم الهاتف متاح بعد تفعيل نظام الاشتراكات.</p>
+</div>
+</div>
+
 <footer>
 <strong>Souki TN</strong>
 <p>السوق التونسي بين يديك 🇹🇳</p>
@@ -239,6 +263,31 @@ async function loadAds(){
   }
 }
 
+function openAdDetails(ad){
+  document.getElementById("modalTitle").textContent = ad.title || "تفاصيل الإعلان";
+  document.getElementById("modalCategory").textContent = "القسم: " + (ad.category || "");
+  document.getElementById("modalPrice").textContent = (ad.price ?? "") + " د.ت";
+  document.getElementById("modalLocation").textContent = "📍 " + (ad.location || "");
+  document.getElementById("modalDescription").textContent = ad.description || "لا توجد تفاصيل إضافية.";
+  document.getElementById("adModal").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+
+function closeAdDetails(){
+  document.getElementById("adModal").classList.remove("open");
+  document.body.style.overflow = "";
+}
+
+document.getElementById("closeAdModal").addEventListener("click", closeAdDetails);
+
+document.getElementById("adModal").addEventListener("click", function(e){
+  if(e.target === this) closeAdDetails();
+});
+
+document.addEventListener("keydown", function(e){
+  if(e.key === "Escape") closeAdDetails();
+});
+
 function renderAds(){
   list.innerHTML = "";
 
@@ -258,7 +307,10 @@ function renderAds(){
 
   filtered.forEach(ad=>{
     const card = document.createElement("div");
-    card.className = "card";
+    card.className = "card ad-card";
+    card.setAttribute("role","button");
+    card.setAttribute("tabindex","0");
+    card.setAttribute("aria-label","افتح تفاصيل الإعلان: " + (ad.title || ""));
 
     const title = document.createElement("h3");
     title.textContent = ad.title;
@@ -280,7 +332,21 @@ function renderAds(){
     phoneNotice.className = "muted";
     phoneNotice.textContent = "🔒 رقم الهاتف متاح بعد تفعيل نظام الاشتراكات.";
 
-    card.append(title,category,price,location,description,phoneNotice);
+    const hint = document.createElement("p");
+    hint.className = "muted";
+    hint.textContent = "اضغط لعرض تفاصيل الإعلان";
+
+    card.append(title,category,price,location,description,phoneNotice,hint);
+
+    card.addEventListener("click",()=>openAdDetails(ad));
+
+    card.addEventListener("keydown",e=>{
+      if(e.key === "Enter" || e.key === " "){
+        e.preventDefault();
+        openAdDetails(ad);
+      }
+    });
+
     list.appendChild(card);
   });
 }
