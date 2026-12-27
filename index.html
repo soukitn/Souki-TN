@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -52,6 +52,7 @@ footer{text-align:center;padding:25px;color:#68766e}
 .ad-photo{width:100%;max-height:210px;object-fit:cover;border-radius:10px;margin-bottom:8px}
 .photo-label{display:block;background:#e6f4ed;color:#087f5b;padding:12px;border-radius:9px;text-align:center;font-weight:bold;cursor:pointer}
 #images{display:none}
+#recoveryBox{display:none}
 </style>
 </head>
 
@@ -100,20 +101,36 @@ footer{text-align:center;padding:25px;color:#68766e}
 <section class="section" id="account">
 <h2>حسابي</h2>
 <div class="card">
+
 <div id="loggedOut">
 <p>أنشئ حساباً أو ادخل لحسابك حتى تتمكن من نشر الإعلانات.</p>
+
 <label>البريد الإلكتروني</label>
 <input id="email" type="email" autocomplete="email" placeholder="example@email.com">
+
 <label>كلمة السر</label>
 <input id="password" type="password" autocomplete="current-password" minlength="6" placeholder="6 أحرف على الأقل">
+
 <button type="button" id="signupBtn">إنشاء حساب</button>
 <button type="button" id="loginBtn" class="secondary">تسجيل الدخول</button>
+<button type="button" id="resetPasswordBtn" class="secondary">نسيت كلمة السر؟</button>
 </div>
 
 <div id="loggedIn" style="display:none">
 <p>مرحباً بك ❤️</p>
 <p id="userEmail" class="muted"></p>
 <button type="button" id="logoutBtn" class="secondary">تسجيل الخروج</button>
+</div>
+
+<div id="recoveryBox">
+<hr>
+<h3>تعيين كلمة سر جديدة</h3>
+<p>اكتب كلمة السر الجديدة مرتين.</p>
+<label>كلمة السر الجديدة</label>
+<input id="newPassword" type="password" minlength="6" autocomplete="new-password" placeholder="6 أحرف على الأقل">
+<label>تأكيد كلمة السر</label>
+<input id="confirmPassword" type="password" minlength="6" autocomplete="new-password" placeholder="أعد كتابة كلمة السر">
+<button type="button" id="savePasswordBtn">حفظ كلمة السر الجديدة</button>
 </div>
 
 <p id="authStatus" class="muted"></p>
@@ -124,8 +141,8 @@ footer{text-align:center;padding:25px;color:#68766e}
 <h2>أضف إعلانك</h2>
 <div class="card">
 <p class="muted">يلزمك تسجيل الدخول قبل نشر إعلان.</p>
-<form id="adForm">
 
+<form id="adForm">
 <label>عنوان الإعلان</label>
 <input id="title" required maxlength="80" placeholder="مثلاً: هاتف للبيع">
 
@@ -158,6 +175,7 @@ footer{text-align:center;padding:25px;color:#68766e}
 <label>تصاور الإعلان (حتى 5 تصاور)</label>
 <label class="photo-label" for="images">📷 اختار التصاور من Galerie</label>
 <input id="images" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+
 <p id="photoStatus" class="muted">تنجم تختار حتى 5 تصاور، حجم كل تصويرة ما يفوتش 5 ميغابايت.</p>
 <div id="previewGrid" class="preview-grid"></div>
 
@@ -175,6 +193,7 @@ footer{text-align:center;padding:25px;color:#68766e}
 <p>7 أيام: <span class="price">5 دنانير</span></p>
 <p>30 يوماً: <span class="price">10 دنانير</span></p>
 </div>
+
 <div class="card">
 <h3>ماذا يمنحك الاشتراك؟</h3>
 <p>✅ التفاعل مع أصحاب الإعلانات.</p>
@@ -182,6 +201,7 @@ footer{text-align:center;padding:25px;color:#68766e}
 <p>✅ الوصول إلى الخدمات المدفوعة.</p>
 <p>✅ نفس الاشتراك للبائع والمشتري.</p>
 </div>
+
 <div class="card">
 <h3>معلومات مهمة</h3>
 <p>👀 تصفّح ومشاهدة الإعلانات مجاني للجميع دون حساب.</p>
@@ -189,6 +209,7 @@ footer{text-align:center;padding:25px;color:#68766e}
 <p>🔄 إذا جدّدت قبل انتهاء اشتراكك، تُضاف المدة الجديدة بعد نهاية الاشتراك الحالي.</p>
 <p>🔒 لا يوجد تجديد تلقائي دون موافقتك.</p>
 </div>
+
 <p class="muted">الدفع الإلكتروني وتفعيل الاشتراكات غير مفعّلين بعد. النشر في هذه النسخة التجريبية متاح للحسابات المسجّلة.</p>
 </section>
 
@@ -225,6 +246,7 @@ let ads = [];
 let selectedCategory = "";
 let selectedImages = [];
 let previewUrls = [];
+let recoveryMode = false;
 
 const loading = document.getElementById("loading");
 const empty = document.getElementById("empty");
@@ -353,6 +375,7 @@ function renderAds(){
     card.setAttribute("aria-label","افتح تفاصيل الإعلان: " + (ad.title || ""));
 
     const photoUrls = getAdImages(ad);
+
     if(photoUrls.length && typeof photoUrls[0] === "string"){
       const photo = document.createElement("img");
       photo.className = "ad-photo";
@@ -468,6 +491,7 @@ async function uploadAdImages(files){
   for(const file of files){
     const extension = file.name.split(".").pop().toLowerCase();
     const safeExtension = ["jpg","jpeg","png","webp"].includes(extension) ? extension : "jpg";
+
     const uniqueName = (
       typeof crypto !== "undefined" && crypto.randomUUID
         ? crypto.randomUUID()
@@ -565,6 +589,75 @@ document.getElementById("loginBtn").addEventListener("click",async()=>{
   }
 });
 
+/* طلب رابط استرجاع كلمة السر */
+document.getElementById("resetPasswordBtn").addEventListener("click",async()=>{
+  const email = document.getElementById("email").value.trim();
+
+  if(!email){
+    showMessage(authStatus,"اكتب بريدك الإلكتروني أولاً، ثم اضغط نسيت كلمة السر.",true);
+    document.getElementById("email").focus();
+    return;
+  }
+
+  const btn = document.getElementById("resetPasswordBtn");
+  btn.disabled = true;
+
+  try{
+    const {error} = await supabaseClient.auth.resetPasswordForEmail(email,{
+      redirectTo:window.location.origin + window.location.pathname
+    });
+
+    if(error) throw error;
+
+    showMessage(authStatus,"تم طلب رابط استرجاع كلمة السر. تفقد بريدك الإلكتروني واضغط على الرابط، ثم ارجع إلى Souki TN لتعيين كلمة سر جديدة ❤️");
+
+  }catch(error){
+    showMessage(authStatus,error.message,true);
+  }finally{
+    btn.disabled = false;
+  }
+});
+
+/* حفظ كلمة السر الجديدة بعد فتح رابط الاسترجاع */
+document.getElementById("savePasswordBtn").addEventListener("click",async()=>{
+  const password = document.getElementById("newPassword").value;
+  const confirmPassword = document.getElementById("confirmPassword").value;
+
+  if(password.length < 6){
+    showMessage(authStatus,"كلمة السر لازم تكون 6 أحرف على الأقل.",true);
+    return;
+  }
+
+  if(password !== confirmPassword){
+    showMessage(authStatus,"كلمتا السر غير متطابقتين.",true);
+    return;
+  }
+
+  const btn = document.getElementById("savePasswordBtn");
+  btn.disabled = true;
+
+  try{
+    const {data,error} = await supabaseClient.auth.updateUser({
+      password:password
+    });
+
+    if(error) throw error;
+
+    recoveryMode = false;
+    document.getElementById("recoveryBox").style.display = "none";
+    document.getElementById("newPassword").value = "";
+    document.getElementById("confirmPassword").value = "";
+
+    updateAccount(data.user);
+    showMessage(authStatus,"تم تغيير كلمة السر بنجاح ❤️ يمكنك الآن الدخول إلى حسابك.");
+
+  }catch(error){
+    showMessage(authStatus,error.message,true);
+  }finally{
+    btn.disabled = false;
+  }
+});
+
 /* تسجيل الخروج */
 document.getElementById("logoutBtn").addEventListener("click",async()=>{
   const {error} = await supabaseClient.auth.signOut();
@@ -623,6 +716,7 @@ document.getElementById("adForm").addEventListener("submit",async function(e){
     selectedCategory = "";
     selectedImages = [];
     clearPreviews();
+
     document.getElementById("photoStatus").textContent =
       "تنجم تختار حتى 5 تصاور، حجم كل تصويرة ما يفوتش 5 ميغابايت.";
 
@@ -659,6 +753,15 @@ async function start(){
 
   supabaseClient.auth.onAuthStateChange((event,session)=>{
     updateAccount(session ? session.user : null);
+
+    if(event === "PASSWORD_RECOVERY"){
+      recoveryMode = true;
+      document.getElementById("recoveryBox").style.display = "block";
+      document.getElementById("loggedOut").style.display = "none";
+      document.getElementById("loggedIn").style.display = "none";
+      document.getElementById("recoveryBox").scrollIntoView({behavior:"smooth"});
+      showMessage(authStatus,"أهلاً بك. اكتب كلمة السر الجديدة مرتين.");
+    }
   });
 
   await loadAds();
@@ -674,3 +777,4 @@ start().catch(error=>{
 
 </body>
 </html>
+```
