@@ -36,7 +36,6 @@ button:disabled{opacity:.6}
 footer{text-align:center;padding:25px;color:#68766e}
 .status{padding:12px;border-radius:9px;margin:10px 0;background:#e6f4ed;white-space:pre-wrap;overflow-wrap:anywhere}
 .error{background:#ffe8e8;color:#a00000}
-
 .ad-card{cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
 .ad-card:active{transform:scale(.99)}
 .ad-card:focus{outline:2px solid #087f5b;outline-offset:2px}
@@ -46,6 +45,13 @@ footer{text-align:center;padding:25px;color:#68766e}
 .modal-close{position:sticky;top:0;float:left;background:#52665b;padding:8px 13px;margin:-5px 0 8px 8px}
 .ad-modal h2{clear:both;margin-top:12px}
 .modal-phone{background:#f4f7f5;padding:12px;border-radius:10px;color:#68766e}
+.photo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.photo-grid img{width:100%;height:150px;object-fit:cover;border-radius:10px;background:#eee}
+.preview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.preview-grid img{width:100%;height:95px;object-fit:cover;border-radius:9px}
+.ad-photo{width:100%;max-height:210px;object-fit:cover;border-radius:10px;margin-bottom:8px}
+.photo-label{display:block;background:#e6f4ed;color:#087f5b;padding:12px;border-radius:9px;text-align:center;font-weight:bold;cursor:pointer}
+#images{display:none}
 </style>
 </head>
 
@@ -149,6 +155,12 @@ footer{text-align:center;padding:25px;color:#68766e}
 <label>تفاصيل الإعلان</label>
 <textarea id="description" rows="4" placeholder="اكتب تفاصيل المنتج..."></textarea>
 
+<label>تصاور الإعلان (حتى 5 تصاور)</label>
+<label class="photo-label" for="images">📷 اختار التصاور من Galerie</label>
+<input id="images" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+<p id="photoStatus" class="muted">تنجم تختار حتى 5 تصاور، حجم كل تصويرة ما يفوتش 5 ميغابايت.</p>
+<div id="previewGrid" class="preview-grid"></div>
+
 <button type="submit" id="publishBtn">نشر الإعلان</button>
 <p id="formStatus" class="muted"></p>
 </form>
@@ -157,14 +169,12 @@ footer{text-align:center;padding:25px;color:#68766e}
 
 <section class="section" id="prices">
 <h2>اشتراكات Souki TN</h2>
-
 <div class="card">
 <h3>⭐ اشتراك موحّد للجميع</h3>
 <p>24 ساعة: <span class="price">500 مليم</span></p>
 <p>7 أيام: <span class="price">5 دنانير</span></p>
 <p>30 يوماً: <span class="price">10 دنانير</span></p>
 </div>
-
 <div class="card">
 <h3>ماذا يمنحك الاشتراك؟</h3>
 <p>✅ التفاعل مع أصحاب الإعلانات.</p>
@@ -172,7 +182,6 @@ footer{text-align:center;padding:25px;color:#68766e}
 <p>✅ الوصول إلى الخدمات المدفوعة.</p>
 <p>✅ نفس الاشتراك للبائع والمشتري.</p>
 </div>
-
 <div class="card">
 <h3>معلومات مهمة</h3>
 <p>👀 تصفّح ومشاهدة الإعلانات مجاني للجميع دون حساب.</p>
@@ -180,7 +189,6 @@ footer{text-align:center;padding:25px;color:#68766e}
 <p>🔄 إذا جدّدت قبل انتهاء اشتراكك، تُضاف المدة الجديدة بعد نهاية الاشتراك الحالي.</p>
 <p>🔒 لا يوجد تجديد تلقائي دون موافقتك.</p>
 </div>
-
 <p class="muted">الدفع الإلكتروني وتفعيل الاشتراكات غير مفعّلين بعد. النشر في هذه النسخة التجريبية متاح للحسابات المسجّلة.</p>
 </section>
 
@@ -190,6 +198,7 @@ footer{text-align:center;padding:25px;color:#68766e}
 <div class="ad-modal">
 <button type="button" class="modal-close" id="closeAdModal" aria-label="إغلاق">✕ إغلاق</button>
 <h2 id="modalTitle">تفاصيل الإعلان</h2>
+<div id="modalImages" class="photo-grid"></div>
 <p id="modalCategory" class="muted"></p>
 <p id="modalPrice" class="price"></p>
 <p id="modalLocation"></p>
@@ -214,6 +223,8 @@ let supabaseClient = null;
 let currentUser = null;
 let ads = [];
 let selectedCategory = "";
+let selectedImages = [];
+let previewUrls = [];
 
 const loading = document.getElementById("loading");
 const empty = document.getElementById("empty");
@@ -221,6 +232,8 @@ const list = document.getElementById("adsList");
 const formStatus = document.getElementById("formStatus");
 const authStatus = document.getElementById("authStatus");
 const publishBtn = document.getElementById("publishBtn");
+const imagesInput = document.getElementById("images");
+const previewGrid = document.getElementById("previewGrid");
 
 function showMessage(element,message,isError=false){
   element.className = isError ? "status error" : "status";
@@ -229,17 +242,19 @@ function showMessage(element,message,isError=false){
 
 function updateAccount(user){
   currentUser = user || null;
-
-  document.getElementById("loggedOut").style.display =
-    currentUser ? "none" : "block";
-
-  document.getElementById("loggedIn").style.display =
-    currentUser ? "block" : "none";
-
-  document.getElementById("userEmail").textContent =
-    currentUser ? currentUser.email : "";
-
+  document.getElementById("loggedOut").style.display = currentUser ? "none" : "block";
+  document.getElementById("loggedIn").style.display = currentUser ? "block" : "none";
+  document.getElementById("userEmail").textContent = currentUser ? currentUser.email : "";
   publishBtn.disabled = !currentUser;
+}
+
+function getAdCategory(ad){
+  return ad.categories || ad.category || "";
+}
+
+function getAdImages(ad){
+  if(Array.isArray(ad.images)) return ad.images;
+  return [];
 }
 
 async function loadAds(){
@@ -250,7 +265,7 @@ async function loadAds(){
     const {data,error} = await supabaseClient
       .from("ads_public")
       .select("*")
-      .order("created_at",{ascending:false});
+      .order("created",{ascending:false});
 
     if(error) throw error;
 
@@ -265,12 +280,30 @@ async function loadAds(){
   }
 }
 
+function addPhotoToGrid(container,url,alt){
+  const img = document.createElement("img");
+  img.src = url;
+  img.alt = alt || "صورة الإعلان";
+  img.loading = "lazy";
+  container.appendChild(img);
+}
+
 function openAdDetails(ad){
   document.getElementById("modalTitle").textContent = ad.title || "تفاصيل الإعلان";
-  document.getElementById("modalCategory").textContent = "القسم: " + (ad.category || "");
+  document.getElementById("modalCategory").textContent = "القسم: " + getAdCategory(ad);
   document.getElementById("modalPrice").textContent = (ad.price ?? "") + " د.ت";
   document.getElementById("modalLocation").textContent = "📍 " + (ad.location || "");
   document.getElementById("modalDescription").textContent = ad.description || "لا توجد تفاصيل إضافية.";
+
+  const modalImages = document.getElementById("modalImages");
+  modalImages.innerHTML = "";
+
+  getAdImages(ad).forEach(url=>{
+    if(typeof url === "string" && url){
+      addPhotoToGrid(modalImages,url,"صورة الإعلان");
+    }
+  });
+
   document.getElementById("adModal").classList.add("open");
   document.body.style.overflow = "hidden";
 }
@@ -280,13 +313,13 @@ function closeAdDetails(){
   document.body.style.overflow = "";
 }
 
-document.getElementById("closeAdModal").addEventListener("click", closeAdDetails);
+document.getElementById("closeAdModal").addEventListener("click",closeAdDetails);
 
-document.getElementById("adModal").addEventListener("click", function(e){
+document.getElementById("adModal").addEventListener("click",function(e){
   if(e.target === this) closeAdDetails();
 });
 
-document.addEventListener("keydown", function(e){
+document.addEventListener("keydown",function(e){
   if(e.key === "Escape") closeAdDetails();
 });
 
@@ -296,9 +329,14 @@ function renderAds(){
   const search = document.getElementById("search").value.trim().toLowerCase();
 
   const filtered = ads.filter(ad=>{
-    const text = (ad.title + " " + ad.category + " " + ad.location).toLowerCase();
+    const text = (
+      (ad.title || "") + " " +
+      getAdCategory(ad) + " " +
+      (ad.location || "")
+    ).toLowerCase();
+
     return text.includes(search) &&
-      (!selectedCategory || ad.category === selectedCategory);
+      (!selectedCategory || getAdCategory(ad) === selectedCategory);
   });
 
   empty.style.display = filtered.length ? "none" : "block";
@@ -314,18 +352,28 @@ function renderAds(){
     card.setAttribute("tabindex","0");
     card.setAttribute("aria-label","افتح تفاصيل الإعلان: " + (ad.title || ""));
 
+    const photoUrls = getAdImages(ad);
+    if(photoUrls.length && typeof photoUrls[0] === "string"){
+      const photo = document.createElement("img");
+      photo.className = "ad-photo";
+      photo.src = photoUrls[0];
+      photo.alt = "صورة " + (ad.title || "الإعلان");
+      photo.loading = "lazy";
+      card.appendChild(photo);
+    }
+
     const title = document.createElement("h3");
-    title.textContent = ad.title;
+    title.textContent = ad.title || "";
 
     const category = document.createElement("p");
-    category.textContent = "القسم: " + ad.category;
+    category.textContent = "القسم: " + getAdCategory(ad);
 
     const price = document.createElement("p");
     price.className = "price";
     price.textContent = ad.price + " د.ت";
 
     const location = document.createElement("p");
-    location.textContent = "📍 " + ad.location;
+    location.textContent = "📍 " + (ad.location || "");
 
     const description = document.createElement("p");
     description.textContent = ad.description || "";
@@ -339,6 +387,13 @@ function renderAds(){
     hint.textContent = "اضغط لعرض تفاصيل الإعلان";
 
     card.append(title,category,price,location,description,phoneNotice,hint);
+
+    if(photoUrls.length){
+      const count = document.createElement("p");
+      count.className = "muted";
+      count.textContent = "📷 عدد التصاور: " + photoUrls.length;
+      card.appendChild(count);
+    }
 
     card.addEventListener("click",()=>openAdDetails(ad));
 
@@ -362,6 +417,85 @@ function filterCategory(category){
 
 document.getElementById("search").addEventListener("input",renderAds);
 
+/* اختيار ومعاينة التصاور */
+function clearPreviews(){
+  previewUrls.forEach(url=>URL.revokeObjectURL(url));
+  previewUrls = [];
+  previewGrid.innerHTML = "";
+}
+
+imagesInput.addEventListener("change",function(){
+  clearPreviews();
+  selectedImages = Array.from(this.files || []);
+
+  if(selectedImages.length > 5){
+    selectedImages = selectedImages.slice(0,5);
+    showMessage(document.getElementById("photoStatus"),"اخترنا أول 5 تصاور فقط. الحد الأقصى هو 5.");
+  }else{
+    document.getElementById("photoStatus").textContent =
+      selectedImages.length + " تصويرة مختارة.";
+  }
+
+  const allowedTypes = ["image/jpeg","image/png","image/webp"];
+
+  for(const file of selectedImages){
+    if(!allowedTypes.includes(file.type)){
+      selectedImages = [];
+      imagesInput.value = "";
+      clearPreviews();
+      showMessage(document.getElementById("photoStatus"),"استعمل تصاور JPG أو PNG أو WEBP فقط.",true);
+      return;
+    }
+
+    if(file.size > 5 * 1024 * 1024){
+      selectedImages = [];
+      imagesInput.value = "";
+      clearPreviews();
+      showMessage(document.getElementById("photoStatus"),"حجم كل تصويرة لازم يكون أقل من 5 ميغابايت.",true);
+      return;
+    }
+
+    const url = URL.createObjectURL(file);
+    previewUrls.push(url);
+    addPhotoToGrid(previewGrid,url,file.name);
+  }
+});
+
+/* رفع التصاور إلى Supabase Storage */
+async function uploadAdImages(files){
+  const uploadedUrls = [];
+
+  for(const file of files){
+    const extension = file.name.split(".").pop().toLowerCase();
+    const safeExtension = ["jpg","jpeg","png","webp"].includes(extension) ? extension : "jpg";
+    const uniqueName = (
+      typeof crypto !== "undefined" && crypto.randomUUID
+        ? crypto.randomUUID()
+        : Date.now() + "-" + Math.random().toString(36).slice(2)
+    );
+
+    const path = currentUser.id + "/" + uniqueName + "." + safeExtension;
+
+    const {error} = await supabaseClient.storage
+      .from("ad-photos")
+      .upload(path,file,{
+        cacheControl:"3600",
+        upsert:false,
+        contentType:file.type
+      });
+
+    if(error) throw error;
+
+    const {data} = supabaseClient.storage
+      .from("ad-photos")
+      .getPublicUrl(path);
+
+    uploadedUrls.push(data.publicUrl);
+  }
+
+  return uploadedUrls;
+}
+
 /* إنشاء حساب */
 document.getElementById("signupBtn").addEventListener("click",async()=>{
   const email = document.getElementById("email").value.trim();
@@ -379,8 +513,8 @@ document.getElementById("signupBtn").addEventListener("click",async()=>{
     const {data,error} = await supabaseClient.auth.signUp({
       email,
       password,
-      options: {
-        emailRedirectTo: window.location.origin + window.location.pathname
+      options:{
+        emailRedirectTo:window.location.origin + window.location.pathname
       }
     });
 
@@ -444,7 +578,7 @@ document.getElementById("logoutBtn").addEventListener("click",async()=>{
   showMessage(authStatus,"تم تسجيل الخروج.");
 });
 
-/* نشر إعلان */
+/* نشر إعلان مع التصاور */
 document.getElementById("adForm").addEventListener("submit",async function(e){
   e.preventDefault();
 
@@ -458,6 +592,14 @@ document.getElementById("adForm").addEventListener("submit",async function(e){
   publishBtn.textContent = "جاري النشر...";
 
   try{
+    if(selectedImages.length > 5){
+      throw new Error("الحد الأقصى هو 5 تصاور.");
+    }
+
+    showMessage(formStatus,"جاري رفع التصاور...");
+
+    const imageUrls = await uploadAdImages(selectedImages);
+
     const ad = {
       title:document.getElementById("title").value.trim(),
       category:document.getElementById("category").value,
@@ -465,8 +607,11 @@ document.getElementById("adForm").addEventListener("submit",async function(e){
       location:document.getElementById("location").value.trim(),
       phone:document.getElementById("phone").value.trim(),
       description:document.getElementById("description").value.trim(),
-      user_id:currentUser.id
+      user_id:currentUser.id,
+      images:imageUrls
     };
+
+    showMessage(formStatus,"جاري حفظ الإعلان...");
 
     const {error} = await supabaseClient
       .from("ads")
@@ -476,8 +621,12 @@ document.getElementById("adForm").addEventListener("submit",async function(e){
 
     this.reset();
     selectedCategory = "";
+    selectedImages = [];
+    clearPreviews();
+    document.getElementById("photoStatus").textContent =
+      "تنجم تختار حتى 5 تصاور، حجم كل تصويرة ما يفوتش 5 ميغابايت.";
 
-    showMessage(formStatus,"تم إرسال إعلانك بنجاح ❤️");
+    showMessage(formStatus,"تم نشر إعلانك وتصاورو بنجاح ❤️");
     await loadAds();
 
     document.getElementById("ads").scrollIntoView({behavior:"smooth"});
