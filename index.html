@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -53,6 +53,7 @@ footer{text-align:center;padding:25px;color:#68766e}
 .photo-label{display:block;background:#e6f4ed;color:#087f5b;padding:12px;border-radius:9px;text-align:center;font-weight:bold;cursor:pointer}
 #images{display:none}
 #recoveryBox{display:none}
+.subscription-button{width:100%;margin:8px 0}
 </style>
 </head>
 
@@ -187,11 +188,26 @@ footer{text-align:center;padding:25px;color:#68766e}
 
 <section class="section" id="prices">
 <h2>اشتراكات Souki TN</h2>
+
 <div class="card">
 <h3>⭐ اشتراك موحّد للجميع</h3>
+
 <p>24 ساعة: <span class="price">500 مليم</span></p>
+<button type="button" class="subscription-button" data-plan="24h" data-amount="500">
+اختيار اشتراك 24 ساعة
+</button>
+
 <p>7 أيام: <span class="price">5 دنانير</span></p>
+<button type="button" class="subscription-button" data-plan="7days" data-amount="5000">
+اختيار اشتراك أسبوع
+</button>
+
 <p>30 يوماً: <span class="price">10 دنانير</span></p>
+<button type="button" class="subscription-button" data-plan="30days" data-amount="10000">
+اختيار اشتراك شهر
+</button>
+
+<p id="subscriptionStatus" class="muted"></p>
 </div>
 
 <div class="card">
@@ -210,7 +226,7 @@ footer{text-align:center;padding:25px;color:#68766e}
 <p>🔒 لا يوجد تجديد تلقائي دون موافقتك.</p>
 </div>
 
-<p class="muted">الدفع الإلكتروني وتفعيل الاشتراكات غير مفعّلين بعد. النشر في هذه النسخة التجريبية متاح للحسابات المسجّلة.</p>
+<p class="muted">الدفع الإلكتروني وتفعيل الاشتراكات غير مفعّلين بعد. طلبات الاشتراك تُسجّل في انتظار تأكيد الدفع. النشر في هذه النسخة التجريبية متاح للحسابات المسجّلة.</p>
 </section>
 
 </main>
@@ -671,6 +687,49 @@ document.getElementById("logoutBtn").addEventListener("click",async()=>{
   showMessage(authStatus,"تم تسجيل الخروج.");
 });
 
+/* طلب اشتراك في Souki TN */
+document.querySelectorAll("[data-plan]").forEach(button=>{
+  button.addEventListener("click",async()=>{
+    const statusBox = document.getElementById("subscriptionStatus");
+
+    if(!currentUser){
+      showMessage(statusBox,"يلزمك تسجيل الدخول أولاً لطلب الاشتراك.",true);
+      document.getElementById("account").scrollIntoView({behavior:"smooth"});
+      return;
+    }
+
+    const plan = button.dataset.plan;
+    const amount = Number(button.dataset.amount);
+
+    button.disabled = true;
+
+    try{
+      showMessage(statusBox,"جاري تسجيل طلب الاشتراك...");
+
+      const {error} = await supabaseClient
+        .from("subscriptions")
+        .insert([{
+          user_id:currentUser.id,
+          plan:plan,
+          amount_millimes:amount,
+          status:"pending"
+        }]);
+
+      if(error) throw error;
+
+      showMessage(
+        statusBox,
+        "تم تسجيل طلب الاشتراك بنجاح ❤️ سيتم تفعيل الاشتراك بعد تأكيد الدفع."
+      );
+
+    }catch(error){
+      showMessage(statusBox,"تعذّر تسجيل الطلب: " + error.message,true);
+    }finally{
+      button.disabled = false;
+    }
+  });
+});
+
 /* نشر إعلان مع التصاور */
 document.getElementById("adForm").addEventListener("submit",async function(e){
   e.preventDefault();
@@ -777,4 +836,3 @@ start().catch(error=>{
 
 </body>
 </html>
-```
