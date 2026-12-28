@@ -29,12 +29,12 @@ h2{color:#087f5b}
 .card{background:white;padding:15px;border-radius:12px;margin:12px 0;box-shadow:0 2px 8px #0000000b}
 input,select,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:9px;font-size:15px}
 button{background:#087f5b;color:white;border:0;border-radius:9px;padding:12px 18px;font-size:15px;cursor:pointer;margin:4px 0}
-button:disabled{opacity:.6}
+button:disabled{opacity:.6;cursor:not-allowed}
 .secondary{background:#52665b}
 .price{color:#087f5b;font-weight:bold}
 .muted{color:#68766e;font-size:13px}
 footer{text-align:center;padding:25px;color:#68766e}
-.status{padding:12px;border-radius:9px;margin:10px 0;background:#e6f4ed;white-space:pre-wrap;overflow-wrap:anywhere}
+.status{padding:12px;border-radius:9px;margin:10px 0;background:#e6f4ed;white-space:pre-wrap;overflow-wrap:anywhere;color:#087f5b}
 .error{background:#ffe8e8;color:#a00000}
 .ad-card{cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
 .ad-card:active{transform:scale(.99)}
@@ -128,9 +128,9 @@ footer{text-align:center;padding:25px;color:#68766e}
 <h3>تعيين كلمة سر جديدة</h3>
 <p>اكتب كلمة السر الجديدة مرتين.</p>
 <label>كلمة السر الجديدة</label>
-<input id="newPassword" type="password" minlength="6" autocomplete="new-password" placeholder="6 أحرف على الأقل">
+<input id="newPassword" type="password" minlength="6" autocomplete="new-password">
 <label>تأكيد كلمة السر</label>
-<input id="confirmPassword" type="password" minlength="6" autocomplete="new-password" placeholder="أعد كتابة كلمة السر">
+<input id="confirmPassword" type="password" minlength="6" autocomplete="new-password">
 <button type="button" id="savePasswordBtn">حفظ كلمة السر الجديدة</button>
 </div>
 
@@ -207,7 +207,7 @@ footer{text-align:center;padding:25px;color:#68766e}
 اختيار اشتراك شهر
 </button>
 
-<p id="subscriptionStatus" class="muted"></p>
+<p id="subscriptionStatus" class="muted" aria-live="polite"></p>
 </div>
 
 <div class="card">
@@ -291,8 +291,7 @@ function getAdCategory(ad){
 }
 
 function getAdImages(ad){
-  if(Array.isArray(ad.images)) return ad.images;
-  return [];
+  return Array.isArray(ad.images) ? ad.images : [];
 }
 
 async function loadAds(){
@@ -634,7 +633,7 @@ document.getElementById("resetPasswordBtn").addEventListener("click",async()=>{
   }
 });
 
-/* حفظ كلمة السر الجديدة بعد فتح رابط الاسترجاع */
+/* حفظ كلمة السر الجديدة */
 document.getElementById("savePasswordBtn").addEventListener("click",async()=>{
   const password = document.getElementById("newPassword").value;
   const confirmPassword = document.getElementById("confirmPassword").value;
@@ -687,10 +686,20 @@ document.getElementById("logoutBtn").addEventListener("click",async()=>{
   showMessage(authStatus,"تم تسجيل الخروج.");
 });
 
-/* طلب اشتراك في Souki TN */
-document.querySelectorAll("[data-plan]").forEach(button=>{
-  button.addEventListener("click",async()=>{
+/* الاشتراكات: تسجيل طلب في قاعدة البيانات */
+document.querySelectorAll(".subscription-button").forEach(button=>{
+
+  button.addEventListener("click",async function(event){
+
+    event.preventDefault();
+    event.stopPropagation();
+
     const statusBox = document.getElementById("subscriptionStatus");
+
+    if(!supabaseClient){
+      showMessage(statusBox,"التطبيق لم يتصل بقاعدة البيانات بعد. حدّث الصفحة وحاول مجدداً.",true);
+      return;
+    }
 
     if(!currentUser){
       showMessage(statusBox,"يلزمك تسجيل الدخول أولاً لطلب الاشتراك.",true);
@@ -698,36 +707,59 @@ document.querySelectorAll("[data-plan]").forEach(button=>{
       return;
     }
 
-    const plan = button.dataset.plan;
-    const amount = Number(button.dataset.amount);
+    if(this.disabled) return;
 
-    button.disabled = true;
+    const plan = this.dataset.plan;
+    const amount = Number(this.dataset.amount);
+
+    if(!plan || !Number.isFinite(amount) || amount <= 0){
+      showMessage(statusBox,"معلومات الاشتراك غير صحيحة.",true);
+      return;
+    }
+
+    const oldText = this.textContent;
+    this.disabled = true;
+    this.textContent = "جاري تسجيل الطلب...";
 
     try{
-      showMessage(statusBox,"جاري تسجيل طلب الاشتراك...");
+
+      showMessage(statusBox,"جاري تسجيل طلب الاشتراك... الرجاء الانتظار.");
 
       const {error} = await supabaseClient
         .from("subscriptions")
         .insert([{
-          user_id:currentUser.id,
-          plan:plan,
-          amount_millimes:amount,
-          status:"pending"
+          user_id: currentUser.id,
+          plan: plan,
+          amount_millimes: amount,
+          status: "pending"
         }]);
 
       if(error) throw error;
 
       showMessage(
         statusBox,
-        "تم تسجيل طلب الاشتراك بنجاح ❤️ سيتم تفعيل الاشتراك بعد تأكيد الدفع."
+        "❤️ تم تسجيل طلب الاشتراك بنجاح!\nطلبك في انتظار تأكيد الدفع.\nلم يتم خصم أي مبلغ من حسابك."
       );
 
     }catch(error){
-      showMessage(statusBox,"تعذّر تسجيل الطلب: " + error.message,true);
+
+      console.error("Subscription error:",error);
+
+      showMessage(
+        statusBox,
+        "تعذّر تسجيل طلب الاشتراك:\n" + (error.message || "خطأ غير معروف"),
+        true
+      );
+
     }finally{
-      button.disabled = false;
+
+      this.disabled = false;
+      this.textContent = oldText;
+
     }
+
   });
+
 });
 
 /* نشر إعلان مع التصاور */
@@ -795,6 +827,7 @@ document.getElementById("adForm").addEventListener("submit",async function(e){
 
 /* تشغيل التطبيق */
 async function start(){
+
   if(!window.supabase){
     throw new Error("لم يتم تحميل مكتبة Supabase. تحقق من الإنترنت.");
   }
@@ -811,6 +844,7 @@ async function start(){
   updateAccount(data.session ? data.session.user : null);
 
   supabaseClient.auth.onAuthStateChange((event,session)=>{
+
     updateAccount(session ? session.user : null);
 
     if(event === "PASSWORD_RECOVERY"){
@@ -821,6 +855,7 @@ async function start(){
       document.getElementById("recoveryBox").scrollIntoView({behavior:"smooth"});
       showMessage(authStatus,"أهلاً بك. اكتب كلمة السر الجديدة مرتين.");
     }
+
   });
 
   await loadAds();
