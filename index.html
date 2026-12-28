@@ -105,13 +105,10 @@ footer{text-align:center;padding:25px;color:#68766e}
 
 <div id="loggedOut">
 <p>أنشئ حساباً أو ادخل لحسابك حتى تتمكن من نشر الإعلانات.</p>
-
 <label>البريد الإلكتروني</label>
 <input id="email" type="email" autocomplete="email" placeholder="example@email.com">
-
 <label>كلمة السر</label>
 <input id="password" type="password" autocomplete="current-password" minlength="6" placeholder="6 أحرف على الأقل">
-
 <button type="button" id="signupBtn">إنشاء حساب</button>
 <button type="button" id="loginBtn" class="secondary">تسجيل الدخول</button>
 <button type="button" id="resetPasswordBtn" class="secondary">نسيت كلمة السر؟</button>
@@ -193,7 +190,7 @@ footer{text-align:center;padding:25px;color:#68766e}
 <h3>⭐ اشتراك موحّد للجميع</h3>
 
 <p>24 ساعة: <span class="price">500 مليم</span></p>
-<button type="button" class="subscription-button" data-plan="24h" data-amount="500">
+<button type="button" class="subscription-button" data-plan="24hours" data-amount="500">
 اختيار اشتراك 24 ساعة
 </button>
 
@@ -686,11 +683,9 @@ document.getElementById("logoutBtn").addEventListener("click",async()=>{
   showMessage(authStatus,"تم تسجيل الخروج.");
 });
 
-/* الاشتراكات: تسجيل طلب في قاعدة البيانات */
+/* الاشتراكات: أسماء ثابتة مطابقة لقاعدة البيانات */
 document.querySelectorAll(".subscription-button").forEach(button=>{
-
   button.addEventListener("click",async function(event){
-
     event.preventDefault();
     event.stopPropagation();
 
@@ -709,11 +704,18 @@ document.querySelectorAll(".subscription-button").forEach(button=>{
 
     if(this.disabled) return;
 
-    const plan = this.dataset.plan;
     const amount = Number(this.dataset.amount);
 
-    if(!plan || !Number.isFinite(amount) || amount <= 0){
-      showMessage(statusBox,"معلومات الاشتراك غير صحيحة.",true);
+    const plans = {
+      500: "24hours",
+      5000: "7days",
+      10000: "30days"
+    };
+
+    const plan = plans[amount];
+
+    if(!plan){
+      showMessage(statusBox,"معلومات الباقة غير صحيحة.",true);
       return;
     }
 
@@ -722,7 +724,6 @@ document.querySelectorAll(".subscription-button").forEach(button=>{
     this.textContent = "جاري تسجيل الطلب...";
 
     try{
-
       showMessage(statusBox,"جاري تسجيل طلب الاشتراك... الرجاء الانتظار.");
 
       const {error} = await supabaseClient
@@ -742,24 +743,17 @@ document.querySelectorAll(".subscription-button").forEach(button=>{
       );
 
     }catch(error){
-
       console.error("Subscription error:",error);
-
       showMessage(
         statusBox,
         "تعذّر تسجيل طلب الاشتراك:\n" + (error.message || "خطأ غير معروف"),
         true
       );
-
     }finally{
-
       this.disabled = false;
       this.textContent = oldText;
-
     }
-
   });
-
 });
 
 /* نشر إعلان مع التصاور */
@@ -827,7 +821,6 @@ document.getElementById("adForm").addEventListener("submit",async function(e){
 
 /* تشغيل التطبيق */
 async function start(){
-
   if(!window.supabase){
     throw new Error("لم يتم تحميل مكتبة Supabase. تحقق من الإنترنت.");
   }
@@ -844,7 +837,6 @@ async function start(){
   updateAccount(data.session ? data.session.user : null);
 
   supabaseClient.auth.onAuthStateChange((event,session)=>{
-
     updateAccount(session ? session.user : null);
 
     if(event === "PASSWORD_RECOVERY"){
@@ -855,7 +847,6 @@ async function start(){
       document.getElementById("recoveryBox").scrollIntoView({behavior:"smooth"});
       showMessage(authStatus,"أهلاً بك. اكتب كلمة السر الجديدة مرتين.");
     }
-
   });
 
   await loadAds();
