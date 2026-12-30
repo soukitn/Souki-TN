@@ -203,16 +203,12 @@ footer{text-align:center;padding:25px;color:#68766e}
 
 <div class="card">
 <h3>⭐ اشتراك موحّد للجميع</h3>
-
 <p>24 ساعة: <span class="price">500 مليم</span></p>
 <button type="button" class="subscription-button" data-plan="24hours" data-amount="500">اختيار اشتراك 24 ساعة</button>
-
 <p>7 أيام: <span class="price">5 دنانير</span></p>
 <button type="button" class="subscription-button" data-plan="7days" data-amount="5000">اختيار اشتراك أسبوع</button>
-
 <p>30 يوماً: <span class="price">10 دنانير</span></p>
 <button type="button" class="subscription-button" data-plan="30days" data-amount="10000">اختيار اشتراك شهر</button>
-
 <p id="subscriptionStatus" class="muted" aria-live="polite"></p>
 </div>
 
@@ -298,8 +294,39 @@ function getAdCategory(ad){
   return ad.categories || ad.category || "";
 }
 
+/* قراءة الصور سواء كانت نصاً أو JSON أو قائمة روابط */
 function getAdImages(ad){
-  return Array.isArray(ad.images) ? ad.images : [];
+  let images = ad ? ad.images : null;
+
+  if(!images) return [];
+
+  if(typeof images === "string"){
+    const value = images.trim();
+    if(!value) return [];
+
+    try{
+      images = JSON.parse(value);
+    }catch(error){
+      images = [value];
+    }
+  }
+
+  if(!Array.isArray(images)){
+    images = [images];
+  }
+
+  return images.map(item=>{
+    if(typeof item === "string"){
+      return item.trim();
+    }
+
+    if(item && typeof item === "object"){
+      const url = item.url || item.publicUrl || item.publicURL || item.src || "";
+      return typeof url === "string" ? url.trim() : "";
+    }
+
+    return "";
+  }).filter(url=>url !== "");
 }
 
 /* التحقق من صلاحية المدير */
@@ -325,7 +352,6 @@ async function checkAdminAccess(user){
 
     if(version !== authCheckVersion) return;
     if(!currentUser || currentUser.id !== user.id) return;
-
     if(error) throw error;
 
     isAdmin = data?.is_admin === true;
@@ -364,7 +390,6 @@ async function loadAdminAds(){
       .order("created_at",{ascending:false});
 
     if(error) throw error;
-
     if(!isAdmin) return;
 
     status.textContent = "عدد الإعلانات: " + (data?.length || 0);
@@ -431,10 +456,7 @@ async function editAdminAd(ad){
   try{
     const {error} = await supabaseClient
       .from("ads")
-      .update({
-        title:title.trim(),
-        price:price
-      })
+      .update({title:title.trim(),price:price})
       .eq("id",ad.id);
 
     if(error) throw error;
@@ -451,7 +473,6 @@ async function editAdminAd(ad){
 /* حذف إعلان */
 async function deleteAdminAd(ad){
   if(!isAdmin || !currentUser) return;
-
   if(!confirm("متأكد أنك تحب تحذف الإعلان: " + ad.title + " ؟")) return;
 
   try{
@@ -497,11 +518,16 @@ async function loadAds(){
   }
 }
 
+/* إضافة صورة مع التعامل مع فشل التحميل */
 function addPhotoToGrid(container,url,alt){
   const img = document.createElement("img");
   img.src = url;
   img.alt = alt || "صورة الإعلان";
   img.loading = "lazy";
+  img.onerror = function(){
+    this.alt = "تعذّر تحميل الصورة";
+    this.style.display = "none";
+  };
   container.appendChild(img);
 }
 
@@ -515,10 +541,10 @@ function openAdDetails(ad){
   const modalImages = document.getElementById("modalImages");
   modalImages.innerHTML = "";
 
-  getAdImages(ad).forEach(url=>{
-    if(typeof url === "string" && url){
-      addPhotoToGrid(modalImages,url,"صورة الإعلان");
-    }
+  const imageUrls = getAdImages(ad);
+
+  imageUrls.forEach(url=>{
+    addPhotoToGrid(modalImages,url,"صورة الإعلان");
   });
 
   document.getElementById("adModal").classList.add("open");
@@ -571,12 +597,15 @@ function renderAds(){
 
     const photoUrls = getAdImages(ad);
 
-    if(photoUrls.length && typeof photoUrls[0] === "string"){
+    if(photoUrls.length){
       const photo = document.createElement("img");
       photo.className = "ad-photo";
       photo.src = photoUrls[0];
       photo.alt = "صورة " + (ad.title || "الإعلان");
       photo.loading = "lazy";
+      photo.onerror = function(){
+        this.style.display = "none";
+      };
       card.appendChild(photo);
     }
 
@@ -708,6 +737,10 @@ async function uploadAdImages(files){
     const {data} = supabaseClient.storage
       .from("ad-photos")
       .getPublicUrl(path);
+
+    if(!data || !data.publicUrl){
+      throw new Error("تعذّر إنشاء رابط الصورة.");
+    }
 
     uploadedUrls.push(data.publicUrl);
   }
@@ -897,9 +930,9 @@ document.querySelectorAll(".subscription-button").forEach(button=>{
     const amount = Number(this.dataset.amount);
 
     const plans = {
-      500: "24hours",
-      5000: "7days",
-      10000: "30days"
+      500:"24hours",
+      5000:"7days",
+      10000:"30days"
     };
 
     const plan = plans[amount];
@@ -919,10 +952,10 @@ document.querySelectorAll(".subscription-button").forEach(button=>{
       const {error} = await supabaseClient
         .from("subscriptions")
         .insert([{
-          user_id: currentUser.id,
-          plan: plan,
-          amount_millimes: amount,
-          status: "pending"
+          user_id:currentUser.id,
+          plan:plan,
+          amount_millimes:amount,
+          status:"pending"
         }]);
 
       if(error) throw error;
