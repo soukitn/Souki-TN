@@ -596,6 +596,7 @@ function renderAds(){
     card.setAttribute("aria-label","افتح تفاصيل الإعلان: " + (ad.title || ""));
 
     const photoUrls = getAdImages(ad);
+console.log("AD IMAGES:", ad.images, photoUrls);
 
     if(photoUrls.length){
       const photo = document.createElement("img");
