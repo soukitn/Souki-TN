@@ -31,6 +31,7 @@ input,select,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #ddd
 button{background:#087f5b;color:white;border:0;border-radius:9px;padding:12px 18px;font-size:15px;cursor:pointer;margin:4px 0}
 button:disabled{opacity:.6;cursor:not-allowed}
 .secondary{background:#52665b}
+.delete-btn{background:#b42318}
 .price{color:#087f5b;font-weight:bold}
 .muted{color:#68766e;font-size:13px}
 footer{text-align:center;padding:25px;color:#68766e}
@@ -54,6 +55,9 @@ footer{text-align:center;padding:25px;color:#68766e}
 #images{display:none}
 #recoveryBox{display:none}
 .subscription-button{width:100%;margin:8px 0}
+.admin-section{display:none}
+.admin-badge{background:#e6f4ed;color:#087f5b;padding:10px;border-radius:8px;font-weight:bold}
+.admin-actions{display:flex;gap:8px;flex-wrap:wrap}
 </style>
 </head>
 
@@ -71,6 +75,7 @@ footer{text-align:center;padding:25px;color:#68766e}
 <a href="#account">حسابي</a>
 <a href="#sell">أضف إعلان</a>
 <a href="#prices">الأسعار</a>
+<a href="#admin" id="adminNav" style="display:none">الإدارة 🔐</a>
 </nav>
 
 <main class="container" id="home">
@@ -135,6 +140,16 @@ footer{text-align:center;padding:25px;color:#68766e}
 </div>
 </section>
 
+<section class="section admin-section" id="admin">
+<h2>🔐 إدارة Souki TN</h2>
+<div class="card">
+<p class="admin-badge">فضاء المدير</p>
+<p id="adminStatus" class="muted">جاري التحقق من الصلاحيات...</p>
+<button type="button" id="refreshAdminBtn">تحديث الإعلانات</button>
+<div id="adminAdsList"></div>
+</div>
+</section>
+
 <section class="section" id="sell">
 <h2>أضف إعلانك</h2>
 <div class="card">
@@ -190,19 +205,13 @@ footer{text-align:center;padding:25px;color:#68766e}
 <h3>⭐ اشتراك موحّد للجميع</h3>
 
 <p>24 ساعة: <span class="price">500 مليم</span></p>
-<button type="button" class="subscription-button" data-plan="24hours" data-amount="500">
-اختيار اشتراك 24 ساعة
-</button>
+<button type="button" class="subscription-button" data-plan="24hours" data-amount="500">اختيار اشتراك 24 ساعة</button>
 
 <p>7 أيام: <span class="price">5 دنانير</span></p>
-<button type="button" class="subscription-button" data-plan="7days" data-amount="5000">
-اختيار اشتراك أسبوع
-</button>
+<button type="button" class="subscription-button" data-plan="7days" data-amount="5000">اختيار اشتراك أسبوع</button>
 
 <p>30 يوماً: <span class="price">10 دنانير</span></p>
-<button type="button" class="subscription-button" data-plan="30days" data-amount="10000">
-اختيار اشتراك شهر
-</button>
+<button type="button" class="subscription-button" data-plan="30days" data-amount="10000">اختيار اشتراك شهر</button>
 
 <p id="subscriptionStatus" class="muted" aria-live="polite"></p>
 </div>
@@ -260,6 +269,8 @@ let selectedCategory = "";
 let selectedImages = [];
 let previewUrls = [];
 let recoveryMode = false;
+let isAdmin = false;
+let authCheckVersion = 0;
 
 const loading = document.getElementById("loading");
 const empty = document.getElementById("empty");
@@ -291,6 +302,178 @@ function getAdImages(ad){
   return Array.isArray(ad.images) ? ad.images : [];
 }
 
+/* التحقق من صلاحية المدير */
+async function checkAdminAccess(user){
+  const version = ++authCheckVersion;
+  isAdmin = false;
+
+  const section = document.getElementById("admin");
+  const navLink = document.getElementById("adminNav");
+
+  section.style.display = "none";
+  navLink.style.display = "none";
+  document.getElementById("adminAdsList").innerHTML = "";
+
+  if(!user) return;
+
+  try{
+    const {data,error} = await supabaseClient
+      .from("profiles")
+      .select("is_admin")
+      .eq("id",user.id)
+      .maybeSingle();
+
+    if(version !== authCheckVersion) return;
+    if(!currentUser || currentUser.id !== user.id) return;
+
+    if(error) throw error;
+
+    isAdmin = data?.is_admin === true;
+
+    if(isAdmin){
+      section.style.display = "block";
+      navLink.style.display = "inline";
+      await loadAdminAds();
+    }else{
+      section.style.display = "none";
+      navLink.style.display = "none";
+    }
+
+  }catch(error){
+    isAdmin = false;
+    section.style.display = "none";
+    navLink.style.display = "none";
+    console.error("Admin check:",error);
+  }
+}
+
+/* تحميل الإعلانات في فضاء الإدارة */
+async function loadAdminAds(){
+  if(!isAdmin || !currentUser) return;
+
+  const box = document.getElementById("adminAdsList");
+  const status = document.getElementById("adminStatus");
+
+  status.textContent = "جاري تحميل الإعلانات...";
+  box.innerHTML = "";
+
+  try{
+    const {data,error} = await supabaseClient
+      .from("ads")
+      .select("*")
+      .order("created",{ascending:false});
+
+    if(error) throw error;
+
+    if(!isAdmin) return;
+
+    status.textContent = "عدد الإعلانات: " + (data?.length || 0);
+
+    if(!data || !data.length){
+      box.textContent = "لا توجد إعلانات.";
+      return;
+    }
+
+    data.forEach(ad=>{
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const title = document.createElement("h3");
+      title.textContent = ad.title || "إعلان دون عنوان";
+
+      const price = document.createElement("p");
+      price.textContent = "السعر: " + ad.price + " د.ت";
+
+      const location = document.createElement("p");
+      location.textContent = "المكان: " + (ad.location || "");
+
+      const actions = document.createElement("div");
+      actions.className = "admin-actions";
+
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.textContent = "تعديل العنوان والسعر";
+      edit.onclick = ()=>editAdminAd(ad);
+
+      const del = document.createElement("button");
+      del.type = "button";
+      del.textContent = "حذف الإعلان";
+      del.className = "delete-btn";
+      del.onclick = ()=>deleteAdminAd(ad);
+
+      actions.append(edit,del);
+      card.append(title,price,location,actions);
+      box.appendChild(card);
+    });
+
+  }catch(error){
+    status.textContent = "تعذّر تحميل الإعلانات: " + error.message;
+  }
+}
+
+/* تعديل إعلان */
+async function editAdminAd(ad){
+  if(!isAdmin || !currentUser) return;
+
+  const title = prompt("عنوان الإعلان:",ad.title || "");
+  if(title === null) return;
+
+  const priceText = prompt("السعر بالدينار:",String(ad.price ?? ""));
+  if(priceText === null) return;
+
+  const price = Number(priceText);
+
+  if(!title.trim() || !Number.isFinite(price) || price < 0){
+    alert("تثبت من العنوان والسعر.");
+    return;
+  }
+
+  try{
+    const {error} = await supabaseClient
+      .from("ads")
+      .update({
+        title:title.trim(),
+        price:price
+      })
+      .eq("id",ad.id);
+
+    if(error) throw error;
+
+    alert("تم تعديل الإعلان بنجاح.");
+    await loadAdminAds();
+    await loadAds();
+
+  }catch(error){
+    alert("فشل التعديل: " + error.message);
+  }
+}
+
+/* حذف إعلان */
+async function deleteAdminAd(ad){
+  if(!isAdmin || !currentUser) return;
+
+  if(!confirm("متأكد أنك تحب تحذف الإعلان: " + ad.title + " ؟")) return;
+
+  try{
+    const {error} = await supabaseClient
+      .from("ads")
+      .delete()
+      .eq("id",ad.id);
+
+    if(error) throw error;
+
+    alert("تم حذف الإعلان.");
+    await loadAdminAds();
+    await loadAds();
+
+  }catch(error){
+    alert("فشل الحذف: " + error.message);
+  }
+}
+
+document.getElementById("refreshAdminBtn").addEventListener("click",loadAdminAds);
+
+/* تحميل الإعلانات العامة */
 async function loadAds(){
   loading.style.display = "block";
   empty.style.display = "none";
@@ -452,7 +635,7 @@ function filterCategory(category){
 
 document.getElementById("search").addEventListener("input",renderAds);
 
-/* اختيار ومعاينة التصاور */
+/* التصاور والمعاينة */
 function clearPreviews(){
   previewUrls.forEach(url=>URL.revokeObjectURL(url));
   previewUrls = [];
@@ -496,7 +679,7 @@ imagesInput.addEventListener("change",function(){
   }
 });
 
-/* رفع التصاور إلى Supabase Storage */
+/* رفع التصاور */
 async function uploadAdImages(files){
   const uploadedUrls = [];
 
@@ -558,6 +741,7 @@ document.getElementById("signupBtn").addEventListener("click",async()=>{
 
     if(data.session){
       updateAccount(data.session.user);
+      await checkAdminAccess(data.session.user);
       showMessage(authStatus,"تم إنشاء حسابك والدخول بنجاح ❤️");
     }else{
       showMessage(authStatus,"تم إرسال رسالة تأكيد إلى بريدك الإلكتروني. افتح الرسالة واضغط على رابط التأكيد، ثم ارجع إلى Souki TN وسجّل الدخول.");
@@ -592,6 +776,7 @@ document.getElementById("loginBtn").addEventListener("click",async()=>{
     if(error) throw error;
 
     updateAccount(data.user);
+    await checkAdminAccess(data.user);
     showMessage(authStatus,"تم تسجيل الدخول بنجاح ❤️");
 
   }catch(error){
@@ -601,7 +786,7 @@ document.getElementById("loginBtn").addEventListener("click",async()=>{
   }
 });
 
-/* طلب رابط استرجاع كلمة السر */
+/* استرجاع كلمة السر */
 document.getElementById("resetPasswordBtn").addEventListener("click",async()=>{
   const email = document.getElementById("email").value.trim();
 
@@ -661,6 +846,7 @@ document.getElementById("savePasswordBtn").addEventListener("click",async()=>{
     document.getElementById("confirmPassword").value = "";
 
     updateAccount(data.user);
+    await checkAdminAccess(data.user);
     showMessage(authStatus,"تم تغيير كلمة السر بنجاح ❤️ يمكنك الآن الدخول إلى حسابك.");
 
   }catch(error){
@@ -680,10 +866,14 @@ document.getElementById("logoutBtn").addEventListener("click",async()=>{
   }
 
   updateAccount(null);
+  isAdmin = false;
+  document.getElementById("admin").style.display = "none";
+  document.getElementById("adminNav").style.display = "none";
+  document.getElementById("adminAdsList").innerHTML = "";
   showMessage(authStatus,"تم تسجيل الخروج.");
 });
 
-/* الاشتراكات: أسماء ثابتة مطابقة لقاعدة البيانات */
+/* الاشتراكات */
 document.querySelectorAll(".subscription-button").forEach(button=>{
   button.addEventListener("click",async function(event){
     event.preventDefault();
@@ -737,18 +927,11 @@ document.querySelectorAll(".subscription-button").forEach(button=>{
 
       if(error) throw error;
 
-      showMessage(
-        statusBox,
-        "❤️ تم تسجيل طلب الاشتراك بنجاح!\nطلبك في انتظار تأكيد الدفع.\nلم يتم خصم أي مبلغ من حسابك."
-      );
+      showMessage(statusBox,"❤️ تم تسجيل طلب الاشتراك بنجاح!\nطلبك في انتظار تأكيد الدفع.\nلم يتم خصم أي مبلغ من حسابك.");
 
     }catch(error){
       console.error("Subscription error:",error);
-      showMessage(
-        statusBox,
-        "تعذّر تسجيل طلب الاشتراك:\n" + (error.message || "خطأ غير معروف"),
-        true
-      );
+      showMessage(statusBox,"تعذّر تسجيل طلب الاشتراك:\n" + (error.message || "خطأ غير معروف"),true);
     }finally{
       this.disabled = false;
       this.textContent = oldText;
@@ -756,7 +939,7 @@ document.querySelectorAll(".subscription-button").forEach(button=>{
   });
 });
 
-/* نشر إعلان مع التصاور */
+/* نشر إعلان */
 document.getElementById("adForm").addEventListener("submit",async function(e){
   e.preventDefault();
 
@@ -808,6 +991,8 @@ document.getElementById("adForm").addEventListener("submit",async function(e){
     showMessage(formStatus,"تم نشر إعلانك وتصاورو بنجاح ❤️");
     await loadAds();
 
+    if(isAdmin) await loadAdminAds();
+
     document.getElementById("ads").scrollIntoView({behavior:"smooth"});
 
   }catch(error){
@@ -835,6 +1020,7 @@ async function start(){
   if(error) throw error;
 
   updateAccount(data.session ? data.session.user : null);
+  await checkAdminAccess(data.session ? data.session.user : null);
 
   supabaseClient.auth.onAuthStateChange((event,session)=>{
     updateAccount(session ? session.user : null);
@@ -847,6 +1033,8 @@ async function start(){
       document.getElementById("recoveryBox").scrollIntoView({behavior:"smooth"});
       showMessage(authStatus,"أهلاً بك. اكتب كلمة السر الجديدة مرتين.");
     }
+
+    checkAdminAccess(session ? session.user : null);
   });
 
   await loadAds();
