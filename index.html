@@ -596,7 +596,15 @@ function renderAds(){
     card.setAttribute("aria-label","افتح تفاصيل الإعلان: " + (ad.title || ""));
 
     const photoUrls = getAdImages(ad);
-console.log("AD IMAGES:", ad.images, photoUrls);
+
+const debug = document.createElement("p");
+debug.className = "muted";
+debug.textContent =
+  "فحص الصور | النوع: " + typeof ad.images +
+  " | البيانات: " + JSON.stringify(ad.images) +
+  " | الصور المقروءة: " + photoUrls.length;
+
+card.appendChild(debug);
 
     if(photoUrls.length){
       const photo = document.createElement("img");
