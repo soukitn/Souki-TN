@@ -361,7 +361,7 @@ async function loadAdminAds(){
     const {data,error} = await supabaseClient
       .from("ads")
       .select("*")
-      .order("created",{ascending:false});
+      .order("created_at",{ascending:false});
 
     if(error) throw error;
 
@@ -482,7 +482,7 @@ async function loadAds(){
     const {data,error} = await supabaseClient
       .from("ads_public")
       .select("*")
-      .order("created",{ascending:false});
+      .order("created_at",{ascending:false});
 
     if(error) throw error;
 
