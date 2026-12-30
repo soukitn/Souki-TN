@@ -1240,6 +1240,15 @@ start().catch(error=>{
   empty.textContent = "خطأ في الاتصال: " + error.message;
   console.error(error);
 });
+  document.getElementById("viewer-prev").onclick = function(e){
+  e.stopPropagation();
+  changeViewerImage(-1);
+};
+
+document.getElementById("viewer-next").onclick = function(e){
+  e.stopPropagation();
+  changeViewerImage(1);
+};
 </script>
 
 </body>
