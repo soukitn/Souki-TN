@@ -509,7 +509,7 @@ async function loadAdminAds(){
   try{
     const {data,error} = await supabaseClient
       .from("ads")
-      .select("*")
+      .select("id,title,category,price,location,description,created_at,images,user_id")
       .order("created_at",{ascending:false});
 
     if(error) throw error;
