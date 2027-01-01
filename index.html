@@ -58,7 +58,6 @@ footer{text-align:center;padding:25px;color:#68766e}
 .admin-badge{background:#e6f4ed;color:#087f5b;padding:10px;border-radius:8px;font-weight:bold}
 .admin-actions{display:flex;gap:8px;flex-wrap:wrap}
 
-/* عارض الصور المكبّرة */
 .image-viewer{
   position:fixed;
   inset:0;
@@ -299,7 +298,6 @@ footer{text-align:center;padding:25px;color:#68766e}
 </div>
 </div>
 
-<!-- نافذة عرض الصورة بحجم كبير -->
 <div id="imageViewer" class="image-viewer" role="dialog" aria-modal="true" aria-label="عرض صورة الإعلان">
 <button type="button" id="viewerClose" class="viewer-control viewer-close" aria-label="إغلاق الصورة">✕</button>
 <button type="button" id="viewerPrev" class="viewer-control viewer-prev" aria-label="الصورة السابقة">‹</button>
@@ -320,7 +318,7 @@ const SUPABASE_URL = "https://dhkvtmrmdyjvcuapakdb.supabase.co";
 const SUPABASE_KEY = "sb_publishable_tBBMRhThT5IGQEpSDkQQww_qv9Ue8A-";
 
 let supabaseClient = null;
-let currentUser = null;
+  let currentUser = null;
 let ads = [];
 let selectedCategory = "";
 let selectedImages = [];
@@ -355,7 +353,8 @@ function updateAccount(user){
 }
 
 function getAdCategory(ad){
-  return ad.categories || ad.category || "";
+  const value = ad?.category ?? ad?.categories ?? "";
+  return Array.isArray(value) ? value.join("، ") : String(value || "");
 }
 
 /* قراءة روابط الصور من قاعدة البيانات */
@@ -417,8 +416,7 @@ function openImageViewer(images,index=0){
   currentViewerIndex = Math.max(0,Math.min(index,currentViewerImages.length - 1));
 
   updateViewerImage();
-
-  document.getElementById("imageViewer").classList.add("open");
+    document.getElementById("imageViewer").classList.add("open");
   document.body.style.overflow = "hidden";
 }
 
@@ -640,7 +638,7 @@ async function loadAds(){
     empty.textContent = "خطأ في تحميل الإعلانات: " + error.message;
   }finally{
     loading.style.display = "none";
-  }
+      }
 }
 
 /* إضافة صورة إلى شبكة الصور مع فتحها عند الضغط */
@@ -837,7 +835,7 @@ imagesInput.addEventListener("change",function(){
   selectedImages = Array.from(this.files || []);
 
   if(selectedImages.length > 5){
-    selectedImages = selectedImages.slice(0,5);
+        selectedImages = selectedImages.slice(0,5);
     showMessage(document.getElementById("photoStatus"),"اخترنا أول 5 تصاور فقط. الحد الأقصى هو 5.");
   }else{
     document.getElementById("photoStatus").textContent =
@@ -869,7 +867,7 @@ imagesInput.addEventListener("change",function(){
   }
 });
 
-/* رفع التصاور إلى Supabase Storage */
+/* رفع التصاور */
 async function uploadAdImages(files){
   const uploadedUrls = [];
 
@@ -898,10 +896,6 @@ async function uploadAdImages(files){
     const {data} = supabaseClient.storage
       .from("ad-photos")
       .getPublicUrl(path);
-
-    if(!data || !data.publicUrl){
-      throw new Error("تعذّر إنشاء رابط الصورة.");
-    }
 
     uploadedUrls.push(data.publicUrl);
   }
@@ -964,7 +958,7 @@ document.getElementById("loginBtn").addEventListener("click",async()=>{
   try{
     const {data,error} = await supabaseClient.auth.signInWithPassword({
       email,
-      password
+            password
     });
 
     if(error) throw error;
@@ -1091,9 +1085,9 @@ document.querySelectorAll(".subscription-button").forEach(button=>{
     const amount = Number(this.dataset.amount);
 
     const plans = {
-      500:"24hours",
-      5000:"7days",
-      10000:"30days"
+      500: "24hours",
+      5000: "7days",
+      10000: "30days"
     };
 
     const plan = plans[amount];
@@ -1113,10 +1107,10 @@ document.querySelectorAll(".subscription-button").forEach(button=>{
       const {error} = await supabaseClient
         .from("subscriptions")
         .insert([{
-          user_id:currentUser.id,
-          plan:plan,
-          amount_millimes:amount,
-          status:"pending"
+          user_id: currentUser.id,
+          plan: plan,
+          amount_millimes: amount,
+          status: "pending"
         }]);
 
       if(error) throw error;
@@ -1240,16 +1234,6 @@ start().catch(error=>{
   empty.textContent = "خطأ في الاتصال: " + error.message;
   console.error(error);
 });
-  document.getElementById("viewer-prev").onclick = function(e){
-  e.stopPropagation();
-  changeViewerImage(-1);
-};
-
-document.getElementById("viewer-next").onclick = function(e){
-  e.stopPropagation();
-  changeViewerImage(1);
-};
 </script>
-
 </body>
 </html>
