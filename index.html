@@ -802,7 +802,32 @@ function renderAds(){
     }
 
     card.addEventListener("click",()=>openAdDetails(ad));
+    // أزرار صاحب الإعلان فقط
+    if(currentUser && String(ad.user_id) === String(currentUser.id)){
+      const actions = document.createElement("div");
+      actions.className = "admin-actions";
 
+      const editBtn = document.createElement("button");
+      editBtn.textContent = "✏️ تعديل الإعلان";
+      editBtn.className = "secondary";
+
+      editBtn.addEventListener("click",e=>{
+        e.stopPropagation();
+        editOwnAd(ad);
+      });
+
+      const deleteBtn = document.createElement("button");
+      deleteBtn.textContent = "🗑️ حذف الإعلان";
+      deleteBtn.className = "delete-btn";
+
+      deleteBtn.addEventListener("click",e=>{
+        e.stopPropagation();
+        deleteOwnAd(ad);
+      });
+
+      actions.append(editBtn,deleteBtn);
+      card.appendChild(actions);
+    }
     card.addEventListener("keydown",e=>{
       if(e.key === "Enter" || e.key === " "){
         e.preventDefault();
@@ -813,7 +838,103 @@ function renderAds(){
     list.appendChild(card);
   });
 }
+/* تعديل إعلان صاحبه */
+async function editOwnAd(ad){
+  if(!currentUser || String(ad.user_id) !== String(currentUser.id)){
+    alert("ما عندكش صلاحية تعديل الإعلان.");
+    return;
+  }
 
+  const title = prompt("عنوان الإعلان:",ad.title || "");
+  if(title === null) return;
+
+  const price = prompt("السعر بالدينار:",ad.price || "");
+  if(price === null) return;
+
+  const location = prompt("المكان:",ad.location || "");
+  if(location === null) return;
+
+  const description = prompt("الوصف:",ad.description || "");
+  if(description === null) return;
+
+  if(!title.trim() || !location.trim()){
+    alert("العنوان والمكان إجباريين.");
+    return;
+  }
+
+  const numericPrice = Number(price);
+
+  if(!Number.isFinite(numericPrice) || numericPrice < 0){
+    alert("السعر غير صحيح.");
+    return;
+  }
+
+  const {data,error} = await supabaseClient
+    .from("ads")
+    .update({
+      title:title.trim(),
+      price:numericPrice,
+      location:location.trim(),
+      description:description.trim()
+    })
+    .eq("id",ad.id)
+    .eq("user_id",currentUser.id)
+    .select("id")
+    .maybeSingle();
+
+  if(error){
+    alert("خطأ في التعديل: " + error.message);
+    return;
+  }
+
+  if(!data){
+    alert("ما تمش التعديل. تثبّت من الصلاحيات.");
+    return;
+  }
+
+  Object.assign(ad,{
+    title:title.trim(),
+    price:numericPrice,
+    location:location.trim(),
+    description:description.trim()
+  });
+
+  renderAds();
+  alert("تم تعديل الإعلان بنجاح ❤️");
+}
+
+/* حذف إعلان صاحبه */
+async function deleteOwnAd(ad){
+  if(!currentUser || String(ad.user_id) !== String(currentUser.id)){
+    alert("ما عندكش صلاحية حذف الإعلان.");
+    return;
+  }
+
+  if(!confirm("متأكد تحب تحذف الإعلان؟")) return;
+
+  const {data,error} = await supabaseClient
+    .from("ads")
+    .delete()
+    .eq("id",ad.id)
+    .eq("user_id",currentUser.id)
+    .select("id")
+    .maybeSingle();
+
+  if(error){
+    alert("خطأ في الحذف: " + error.message);
+    return;
+  }
+
+  if(!data){
+    alert("ما تمش الحذف. تثبّت من الصلاحيات.");
+    return;
+  }
+
+  ads = ads.filter(item=>String(item.id) !== String(ad.id));
+  renderAds();
+
+  alert("تم حذف الإعلان بنجاح.");
+}
 function filterCategory(category){
   selectedCategory = category;
   document.getElementById("search").value = "";
