@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -145,6 +146,18 @@ footer{text-align:center;padding:25px;color:#68766e}
 <div class="category" onclick="filterCategory('إلكترونيات')">💻 إلكترونيات</div>
 <div class="category" onclick="filterCategory('ملابس')">👕 ملابس</div>
 <div class="category" onclick="filterCategory('أخرى')">📦 أخرى</div>
+<div class="category" onclick="filterCategory('أجهزة كهرومنزلية')">🧺 أجهزة كهرومنزلية</div>
+<div class="category" onclick="filterCategory('حواسيب وإعلامية')">💻 حواسيب وإعلامية</div>
+<div class="category" onclick="filterCategory('أدوات ومعدات')">🛠️ أدوات ومعدات</div>
+<div class="category" onclick="filterCategory('أطفال ورضّع')">🧸 أطفال ورضّع</div>
+<div class="category" onclick="filterCategory('رياضة وترفيه')">⚽ رياضة وترفيه</div>
+<div class="category" onclick="filterCategory('فلاحة')">🌱 فلاحة</div>
+<div class="category" onclick="filterCategory('حيوانات ومستلزماتها')">🐾 حيوانات ومستلزماتها</div>
+<div class="category" onclick="filterCategory('كتب ولوازم مدرسية')">📚 كتب ولوازم مدرسية</div>
+<div class="category" onclick="filterCategory('مواد بناء')">🧱 مواد بناء</div>
+<div class="category" onclick="filterCategory('قطع غيار سيارات')">⚙️ قطع غيار سيارات</div>
+<div class="category" onclick="filterCategory('خدمات وحرف')">🔧 خدمات وحرف</div>
+<div class="category" onclick="filterCategory('عروض شغل')">💼 عروض شغل</div>
 </div>
 </section>
 
@@ -156,62 +169,48 @@ footer{text-align:center;padding:25px;color:#68766e}
 </section>
 
 <section class="section" id="account">
-<h2>حسابي</h2>
+<h2>👤 حسابي</h2>
 <div class="card">
-
-<div id="loggedOut">
-<p>أنشئ حساباً أو ادخل لحسابك حتى تتمكن من نشر الإعلانات.</p>
-<label>البريد الإلكتروني</label>
-<input id="email" type="email" autocomplete="email" placeholder="example@email.com">
-<label>كلمة السر</label>
-<input id="password" type="password" autocomplete="current-password" minlength="6" placeholder="6 أحرف على الأقل">
-<button type="button" id="signupBtn">إنشاء حساب</button>
-<button type="button" id="loginBtn" class="secondary">تسجيل الدخول</button>
-<button type="button" id="resetPasswordBtn" class="secondary">نسيت كلمة السر؟</button>
+<h3>إنشاء حساب جديد</h3>
+<input id="signupEmail" type="email" placeholder="البريد الإلكتروني">
+<input id="signupPassword" type="password" placeholder="كلمة السر">
+<button id="signupBtn">إنشاء حساب</button>
 </div>
 
-<div id="loggedIn" style="display:none">
-<p>مرحباً بك ❤️</p>
-<p id="userEmail" class="muted"></p>
-<button type="button" id="logoutBtn" class="secondary">تسجيل الخروج</button>
-</div>
-
-<div id="recoveryBox">
-<hr>
-<h3>تعيين كلمة سر جديدة</h3>
-<p>اكتب كلمة السر الجديدة مرتين.</p>
-<label>كلمة السر الجديدة</label>
-<input id="newPassword" type="password" minlength="6" autocomplete="new-password">
-<label>تأكيد كلمة السر</label>
-<input id="confirmPassword" type="password" minlength="6" autocomplete="new-password">
-<button type="button" id="savePasswordBtn">حفظ كلمة السر الجديدة</button>
-</div>
-
-<p id="authStatus" class="muted"></p>
-</div>
-</section>
-
-<section class="section admin-section" id="admin">
-<h2>🔐 إدارة Souki TN</h2>
 <div class="card">
-<p class="admin-badge">فضاء المدير</p>
-<p id="adminStatus" class="muted">جاري التحقق من الصلاحيات...</p>
-<button type="button" id="refreshAdminBtn">تحديث الإعلانات</button>
-<div id="adminAdsList"></div>
+<h3>تسجيل الدخول</h3>
+<input id="loginEmail" type="email" placeholder="البريد الإلكتروني">
+<input id="loginPassword" type="password" placeholder="كلمة السر">
+<button id="loginBtn">دخول</button>
+<button class="secondary" id="forgotPasswordBtn">نسيت كلمة السر؟</button>
+</div>
+
+<div class="card" id="recoveryBox">
+<h3>استرجاع كلمة السر</h3>
+<input id="recoveryEmail" type="email" placeholder="البريد الإلكتروني">
+<button id="sendRecoveryBtn">إرسال رابط الاسترجاع</button>
+</div>
+<div class="card" id="newPasswordBox" style="display:none">
+<h3>🔐 تعيين كلمة سر جديدة</h3>
+<input id="newPassword" type="password" placeholder="كلمة السر الجديدة">
+<button id="saveNewPasswordBtn">حفظ كلمة السر الجديدة</button>
+</div>
+<div class="card">
+<p id="accountStatus" class="status">أنت تتصفح Souki TN كزائر.</p>
+<button id="logoutBtn" class="secondary" style="display:none">تسجيل الخروج</button>
 </div>
 </section>
 
 <section class="section" id="sell">
-<h2>أضف إعلانك</h2>
+<h2>➕ أضف إعلان جديد</h2>
 <div class="card">
-<p class="muted">يلزمك تسجيل الدخول قبل نشر إعلان.</p>
-
 <form id="adForm">
-<label>عنوان الإعلان</label>
-<input id="title" required maxlength="80" placeholder="مثلاً: هاتف للبيع">
 
-<label>القسم</label>
-<select id="category" required>
+<label for="adTitle">عنوان الإعلان</label>
+<input id="adTitle" type="text" maxlength="80" required placeholder="مثال: هاتف Samsung بحالة ممتازة">
+
+<label for="adCategory">القسم</label>
+<select id="adCategory" required>
 <option value="">اختر القسم</option>
 <option>سيارات</option>
 <option>دراجات نارية</option>
@@ -222,103 +221,120 @@ footer{text-align:center;padding:25px;color:#68766e}
 <option>إلكترونيات</option>
 <option>ملابس</option>
 <option>أخرى</option>
+<option>أجهزة كهرومنزلية</option>
+<option>حواسيب وإعلامية</option>
+<option>أدوات ومعدات</option>
+<option>أطفال ورضّع</option>
+<option>رياضة وترفيه</option>
+<option>فلاحة</option>
+<option>حيوانات ومستلزماتها</option>
+<option>كتب ولوازم مدرسية</option>
+<option>مواد بناء</option>
+<option>قطع غيار سيارات</option>
+<option>خدمات وحرف</option>
+<option>عروض شغل</option>
 </select>
 
-<label>السعر بالدينار التونسي</label>
-<input id="price" type="number" min="0" required placeholder="مثلاً: 500">
+<label for="adPrice">السعر بالدينار التونسي</label>
+<input id="adPrice" type="number" min="0" step="0.001" required placeholder="مثال: 350">
 
-<label>الولاية أو المنطقة</label>
-<input id="location" required placeholder="مثلاً: تونس">
+<label for="adLocation">الولاية أو المنطقة</label>
+<input id="adLocation" type="text" required placeholder="مثال: تونس، سوسة، صفاقس">
 
-<label>رقم الهاتف</label>
-<input id="phone" type="tel" required placeholder="رقم الهاتف">
+<label for="adPhone">رقم الهاتف</label>
+<input id="adPhone" type="tel" required placeholder="رقم الهاتف">
 
-<label>تفاصيل الإعلان</label>
-<textarea id="description" rows="4" placeholder="اكتب تفاصيل المنتج..."></textarea>
+<label for="adDescription">وصف الإعلان</label>
+<textarea id="adDescription" rows="5" required placeholder="اكتب تفاصيل المنتج أو الخدمة..."></textarea>
 
-<label>تصاور الإعلان (حتى 5 تصاور)</label>
-<label class="photo-label" for="images">📷 اختار التصاور من Galerie</label>
-<input id="images" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+<label class="photo-label" for="images">📷 اختر صور الإعلان</label>
+<input id="images" type="file" accept="image/*" multiple>
+<div id="imagePreview" class="preview-grid"></div>
 
-<p id="photoStatus" class="muted">تنجم تختار حتى 5 تصاور، حجم كل تصويرة ما يفوتش 5 ميغابايت.</p>
-<div id="previewGrid" class="preview-grid"></div>
+<label for="adVideo">🎥 فيديو للإعلان (اختياري، MP4 أو WEBM، حتى 30MB)</label>
+<input id="adVideo" type="file" accept="video/mp4,video/webm">
+<p id="videoStatus" class="muted">إضافة الفيديو ستُفعّل بعد إعداد التخزين في Supabase.</p>
 
-<button type="submit" id="publishBtn">نشر الإعلان</button>
-<p id="formStatus" class="muted"></p>
+<button id="publishBtn" type="submit">نشر الإعلان</button>
+<p id="adStatus" class="status" style="display:none"></p>
+
 </form>
 </div>
 </section>
 
 <section class="section" id="prices">
-<h2>اشتراكات Souki TN</h2>
+<h2>💚 اشتراك Souki TN</h2>
+<p>التصفح متاح للجميع. الاشتراك الموحّد سيفعّل لاحقاً للاستفادة من خدمات المنصة.</p>
 
 <div class="card">
-<h3>⭐ اشتراك موحّد للجميع</h3>
-<p>24 ساعة: <span class="price">500 مليم</span></p>
-<button type="button" class="subscription-button" data-plan="24hours" data-amount="500">اختيار اشتراك 24 ساعة</button>
-<p>7 أيام: <span class="price">5 دنانير</span></p>
-<button type="button" class="subscription-button" data-plan="7days" data-amount="5000">اختيار اشتراك أسبوع</button>
-<p>30 يوماً: <span class="price">10 دنانير</span></p>
-<button type="button" class="subscription-button" data-plan="30days" data-amount="10000">اختيار اشتراك شهر</button>
-<p id="subscriptionStatus" class="muted" aria-live="polite"></p>
+<h3>اشتراك يوم واحد</h3>
+<p class="price">500 مليم</p>
+<p class="muted">مدة الاشتراك: 24 ساعة</p>
 </div>
 
 <div class="card">
-<h3>ماذا يمنحك الاشتراك؟</h3>
-<p>✅ التفاعل مع أصحاب الإعلانات.</p>
-<p>✅ نشر الإعلانات.</p>
-<p>✅ الوصول إلى الخدمات المدفوعة.</p>
-<p>✅ نفس الاشتراك للبائع والمشتري.</p>
+<h3>اشتراك أسبوع</h3>
+<p class="price">5 دنانير</p>
+<p class="muted">مدة الاشتراك: 7 أيام</p>
 </div>
 
 <div class="card">
-<h3>معلومات مهمة</h3>
-<p>👀 تصفّح ومشاهدة الإعلانات مجاني للجميع دون حساب.</p>
-<p>⏳ يبدأ الاشتراك من لحظة تأكيد الدفع.</p>
-<p>🔄 إذا جدّدت قبل انتهاء اشتراكك، تُضاف المدة الجديدة بعد نهاية الاشتراك الحالي.</p>
-<p>🔒 لا يوجد تجديد تلقائي دون موافقتك.</p>
+<h3>اشتراك شهر</h3>
+<p class="price">10 دنانير</p>
+<p class="muted">مدة الاشتراك: 30 يوماً</p>
 </div>
 
-<p class="muted">الدفع الإلكتروني وتفعيل الاشتراكات غير مفعّلين بعد. طلبات الاشتراك تُسجّل في انتظار تأكيد الدفع. النشر في هذه النسخة التجريبية متاح للحسابات المسجّلة.</p>
+<p class="muted">الدفع والاشتراكات غير مفعّلة حالياً. لن يبدأ أي عدّ تنازلي أو اشتراك تجريبي قبل الإطلاق الرسمي.</p>
+</section>
+
+<section class="section admin-section" id="admin">
+<h2>🔐 لوحة الإدارة</h2>
+<div class="card">
+<p class="admin-badge">منطقة خاصة بإدارة Souki TN</p>
+<button id="refreshAdminBtn">تحديث الإعلانات</button>
+<div id="adminAdsList"></div>
+</div>
 </section>
 
 </main>
 
-<div id="adModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+<div id="adDetailsModal" class="modal-backdrop">
 <div class="ad-modal">
-<button type="button" class="modal-close" id="closeAdModal" aria-label="إغلاق">✕ إغلاق</button>
+<button class="modal-close" id="closeAdDetails">✕ إغلاق</button>
 <h2 id="modalTitle">تفاصيل الإعلان</h2>
 <div id="modalImages" class="photo-grid"></div>
-<p id="modalCategory" class="muted"></p>
+<div id="modalVideoBox"></div>
+<p id="modalCategory"></p>
 <p id="modalPrice" class="price"></p>
 <p id="modalLocation"></p>
-<h3>الوصف</h3>
 <p id="modalDescription"></p>
-<p class="modal-phone">🔒 رقم الهاتف متاح بعد تفعيل نظام الاشتراكات.</p>
+<div id="modalPhone" class="modal-phone"></div>
+<div id="modalActions" class="admin-actions"></div>
 </div>
 </div>
 
-<div id="imageViewer" class="image-viewer" role="dialog" aria-modal="true" aria-label="عرض صورة الإعلان">
-<button type="button" id="viewerClose" class="viewer-control viewer-close" aria-label="إغلاق الصورة">✕</button>
-<button type="button" id="viewerPrev" class="viewer-control viewer-prev" aria-label="الصورة السابقة">‹</button>
+<div id="imageViewer" class="image-viewer">
+<button class="viewer-control viewer-close" id="viewerClose">×</button>
+<button class="viewer-control viewer-prev" id="viewerPrev">‹</button>
 <img id="viewerImage" class="viewer-image" alt="صورة الإعلان">
-<button type="button" id="viewerNext" class="viewer-control viewer-next" aria-label="الصورة التالية">›</button>
+<button class="viewer-control viewer-next" id="viewerNext">›</button>
 <div id="viewerCount" class="viewer-count"></div>
 </div>
 
 <footer>
-<strong>Souki TN</strong>
-<p>السوق التونسي بين يديك 🇹🇳</p>
+<p>Souki TN 🇹🇳</p>
+<p>السوق التونسي بين يديك</p>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
+/* إعداد الاتصال بـ Supabase */
 const SUPABASE_URL = "https://dhkvtmrmdyjvcuapakdb.supabase.co";
 const SUPABASE_KEY = "sb_publishable_tBBMRhThT5IGQEpSDkQQww_qv9Ue8A-";
 
 let supabaseClient = null;
-  let currentUser = null;
+let currentUser = null;
 let ads = [];
 let selectedCategory = "";
 let selectedImages = [];
@@ -326,38 +342,49 @@ let previewUrls = [];
 let recoveryMode = false;
 let isAdmin = false;
 let authCheckVersion = 0;
-
 let currentViewerImages = [];
 let currentViewerIndex = 0;
+let currentAd = null;
 
+/* عناصر الصفحة */
 const loading = document.getElementById("loading");
 const empty = document.getElementById("empty");
 const list = document.getElementById("adsList");
-const formStatus = document.getElementById("formStatus");
-const authStatus = document.getElementById("authStatus");
+const formStatus = document.getElementById("adStatus");
+const authStatus = document.getElementById("accountStatus");
 const publishBtn = document.getElementById("publishBtn");
 const imagesInput = document.getElementById("images");
-const previewGrid = document.getElementById("previewGrid");
+const previewGrid = document.getElementById("imagePreview");
 
+/* رسائل التطبيق */
 function showMessage(element,message,isError=false){
+  if(!element) return;
   element.className = isError ? "status error" : "status";
   element.textContent = message;
+  element.style.display = "block";
 }
 
+/* تحديث حالة الحساب */
 function updateAccount(user){
   currentUser = user || null;
-  document.getElementById("loggedOut").style.display = currentUser ? "none" : "block";
-  document.getElementById("loggedIn").style.display = currentUser ? "block" : "none";
-  document.getElementById("userEmail").textContent = currentUser ? currentUser.email : "";
+
+  authStatus.textContent = currentUser
+    ? "مرحباً بك! حسابك متصل: " + currentUser.email
+    : "أنت تتصفح Souki TN كزائر.";
+
+  document.getElementById("logoutBtn").style.display =
+    currentUser ? "inline-block" : "none";
+
   publishBtn.disabled = !currentUser;
 }
 
+/* قراءة اسم القسم */
 function getAdCategory(ad){
   const value = ad?.category ?? ad?.categories ?? "";
   return Array.isArray(value) ? value.join("، ") : String(value || "");
 }
 
-/* قراءة روابط الصور من قاعدة البيانات */
+/* قراءة صور الإعلان */
 function getAdImages(ad){
   let images = ad ? ad.images : null;
 
@@ -402,7 +429,8 @@ function updateViewerImage(){
   if(!currentViewerImages.length) return;
 
   image.src = currentViewerImages[currentViewerIndex];
-  count.textContent = (currentViewerIndex + 1) + " / " + currentViewerImages.length;
+  count.textContent =
+    (currentViewerIndex + 1) + " / " + currentViewerImages.length;
 
   const hasMultiple = currentViewerImages.length > 1;
   previous.style.display = hasMultiple ? "block" : "none";
@@ -413,10 +441,13 @@ function openImageViewer(images,index=0){
   if(!Array.isArray(images) || !images.length) return;
 
   currentViewerImages = images.slice();
-  currentViewerIndex = Math.max(0,Math.min(index,currentViewerImages.length - 1));
+  currentViewerIndex = Math.max(
+    0,
+    Math.min(index,currentViewerImages.length - 1)
+  );
 
   updateViewerImage();
-    document.getElementById("imageViewer").classList.add("open");
+  document.getElementById("imageViewer").classList.add("open");
   document.body.style.overflow = "hidden";
 }
 
@@ -434,17 +465,25 @@ function closeImageViewer(){
   document.getElementById("imageViewer").classList.remove("open");
   document.getElementById("viewerImage").src = "";
   currentViewerIndex = 0;
+  currentViewerImages = [];
 
-  if(!document.getElementById("adModal").classList.contains("open")){
-    currentViewerImages = [];
+  if(!document.getElementById("adDetailsModal").classList.contains("open")){
     document.body.style.overflow = "";
   }
 }
 
-/* أحداث أزرار عارض الصور */
-document.getElementById("viewerClose").addEventListener("click",closeImageViewer);
-document.getElementById("viewerPrev").addEventListener("click",()=>changeViewerImage(-1));
-document.getElementById("viewerNext").addEventListener("click",()=>changeViewerImage(1));
+/* أحداث عارض الصور */
+document.getElementById("viewerClose").addEventListener(
+  "click",closeImageViewer
+);
+
+document.getElementById("viewerPrev").addEventListener(
+  "click",()=>changeViewerImage(-1)
+);
+
+document.getElementById("viewerNext").addEventListener(
+  "click",()=>changeViewerImage(1)
+);
 
 document.getElementById("imageViewer").addEventListener("click",function(e){
   if(e.target === this){
@@ -452,196 +491,18 @@ document.getElementById("imageViewer").addEventListener("click",function(e){
   }
 });
 
-/* التحقق من صلاحية المدير */
-async function checkAdminAccess(user){
-  const version = ++authCheckVersion;
-  isAdmin = false;
-
-  const section = document.getElementById("admin");
-  const navLink = document.getElementById("adminNav");
-
-  section.style.display = "none";
-  navLink.style.display = "none";
-  document.getElementById("adminAdsList").innerHTML = "";
-
-  if(!user) return;
-
-  try{
-    const {data,error} = await supabaseClient
-      .from("profiles")
-      .select("is_admin")
-      .eq("id",user.id)
-      .maybeSingle();
-
-    if(version !== authCheckVersion) return;
-    if(!currentUser || currentUser.id !== user.id) return;
-    if(error) throw error;
-
-    isAdmin = data?.is_admin === true;
-
-    if(isAdmin){
-      section.style.display = "block";
-      navLink.style.display = "inline";
-      await loadAdminAds();
-    }else{
-      section.style.display = "none";
-      navLink.style.display = "none";
-    }
-
-  }catch(error){
-    isAdmin = false;
-    section.style.display = "none";
-    navLink.style.display = "none";
-    console.error("Admin check:",error);
+/* إغلاق عارض الصور بزر Escape */
+document.addEventListener("keydown",function(e){
+  if(e.key === "Escape"){
+    closeImageViewer();
+    closeAdDetails();
   }
-}
+});
+</script>
 
-/* تحميل الإعلانات في فضاء الإدارة */
-async function loadAdminAds(){
-  if(!isAdmin || !currentUser) return;
+<script>
 
-  const box = document.getElementById("adminAdsList");
-  const status = document.getElementById("adminStatus");
-
-  status.textContent = "جاري تحميل الإعلانات...";
-  box.innerHTML = "";
-
-  try{
-    const {data,error} = await supabaseClient
-      .from("ads")
-      .select("id,title,category,price,location,description,created_at,images,user_id")
-      .order("created_at",{ascending:false});
-
-    if(error) throw error;
-    if(!isAdmin) return;
-
-    status.textContent = "عدد الإعلانات: " + (data?.length || 0);
-
-    if(!data || !data.length){
-      box.textContent = "لا توجد إعلانات.";
-      return;
-    }
-
-    data.forEach(ad=>{
-      const card = document.createElement("div");
-      card.className = "card";
-
-      const title = document.createElement("h3");
-      title.textContent = ad.title || "إعلان دون عنوان";
-
-      const price = document.createElement("p");
-      price.textContent = "السعر: " + ad.price + " د.ت";
-
-      const location = document.createElement("p");
-      location.textContent = "المكان: " + (ad.location || "");
-
-      const actions = document.createElement("div");
-      actions.className = "admin-actions";
-
-      const edit = document.createElement("button");
-      edit.type = "button";
-      edit.textContent = "تعديل العنوان والسعر";
-      edit.onclick = ()=>editAdminAd(ad);
-
-      const del = document.createElement("button");
-      del.type = "button";
-      del.textContent = "حذف الإعلان";
-      del.className = "delete-btn";
-      del.onclick = ()=>deleteAdminAd(ad);
-
-      actions.append(edit,del);
-      card.append(title,price,location,actions);
-      box.appendChild(card);
-    });
-
-  }catch(error){
-    status.textContent = "تعذّر تحميل الإعلانات: " + error.message;
-  }
-}
-
-/* تعديل إعلان */
-async function editAdminAd(ad){
-  if(!isAdmin || !currentUser) return;
-
-  const title = prompt("عنوان الإعلان:",ad.title || "");
-  if(title === null) return;
-
-  const priceText = prompt("السعر بالدينار:",String(ad.price ?? ""));
-  if(priceText === null) return;
-
-  const price = Number(priceText);
-
-  if(!title.trim() || !Number.isFinite(price) || price < 0){
-    alert("تثبت من العنوان والسعر.");
-    return;
-  }
-
-  try{
-    const {error} = await supabaseClient
-      .from("ads")
-      .update({title:title.trim(),price:price})
-      .eq("id",ad.id);
-
-    if(error) throw error;
-
-    alert("تم تعديل الإعلان بنجاح.");
-    await loadAdminAds();
-    await loadAds();
-
-  }catch(error){
-    alert("فشل التعديل: " + error.message);
-  }
-}
-
-/* حذف إعلان */
-async function deleteAdminAd(ad){
-  if(!isAdmin || !currentUser) return;
-  if(!confirm("متأكد أنك تحب تحذف الإعلان: " + ad.title + " ؟")) return;
-
-  try{
-    const {error} = await supabaseClient
-      .from("ads")
-      .delete()
-      .eq("id",ad.id);
-
-    if(error) throw error;
-
-    alert("تم حذف الإعلان.");
-    await loadAdminAds();
-    await loadAds();
-
-  }catch(error){
-    alert("فشل الحذف: " + error.message);
-  }
-}
-
-document.getElementById("refreshAdminBtn").addEventListener("click",loadAdminAds);
-
-/* تحميل الإعلانات العامة */
-async function loadAds(){
-  loading.style.display = "block";
-  empty.style.display = "none";
-
-  try{
-    const {data,error} = await supabaseClient
-      .from("ads_public")
-      .select("*")
-      .order("created_at",{ascending:false});
-
-    if(error) throw error;
-
-    ads = data || [];
-    renderAds();
-
-  }catch(error){
-    empty.style.display = "block";
-    empty.textContent = "خطأ في تحميل الإعلانات: " + error.message;
-  }finally{
-    loading.style.display = "none";
-      }
-}
-
-/* إضافة صورة إلى شبكة الصور مع فتحها عند الضغط */
+/* إضافة الصور إلى شبكة الصور */
 function addPhotoToGrid(container,url,alt,index=null){
   const img = document.createElement("img");
   img.src = url;
@@ -665,12 +526,24 @@ function addPhotoToGrid(container,url,alt,index=null){
 
 /* فتح تفاصيل الإعلان */
 function openAdDetails(ad){
-  document.getElementById("modalTitle").textContent = ad.title || "تفاصيل الإعلان";
-  document.getElementById("modalCategory").textContent = "القسم: " + getAdCategory(ad);
-  document.getElementById("modalPrice").textContent = (ad.price ?? "") + " د.ت";
-  document.getElementById("modalLocation").textContent = "📍 " + (ad.location || "");
-  document.getElementById("modalDescription").textContent = ad.description || "لا توجد تفاصيل إضافية.";
+  currentAd = ad;
 
+  document.getElementById("modalTitle").textContent =
+    ad.title || "تفاصيل الإعلان";
+
+  document.getElementById("modalCategory").textContent =
+    "القسم: " + getAdCategory(ad);
+
+  document.getElementById("modalPrice").textContent =
+    (ad.price ?? "") + " د.ت";
+
+  document.getElementById("modalLocation").textContent =
+    "📍 " + (ad.location || "");
+
+  document.getElementById("modalDescription").textContent =
+    ad.description || "لا توجد تفاصيل إضافية.";
+
+  /* صور الإعلان */
   const modalImages = document.getElementById("modalImages");
   modalImages.innerHTML = "";
 
@@ -681,45 +554,73 @@ function openAdDetails(ad){
     addPhotoToGrid(modalImages,url,"صورة الإعلان",index);
   });
 
-  document.getElementById("adModal").classList.add("open");
+  /* رقم الهاتف */
+  const phoneBox = document.getElementById("modalPhone");
+
+phoneBox.textContent =
+  "🔒 رقم الهاتف متاح بعد تفعيل الاشتراك المدفوع.";
+
+  /* مكان الفيديو - يتفعّل بعد إعداد Supabase */
+  document.getElementById("modalVideoBox").innerHTML = "";
+
+  /* أزرار صاحب الإعلان */
+  const actions = document.getElementById("modalActions");
+  actions.innerHTML = "";
+
+  if(currentUser && String(ad.user_id) === String(currentUser.id)){
+    const editBtn = document.createElement("button");
+    editBtn.textContent = "✏️ تعديل الإعلان";
+    editBtn.addEventListener("click",()=>{
+      closeAdDetails();
+      editOwnAd(ad);
+    });
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.textContent = "🗑️ حذف الإعلان";
+    deleteBtn.className = "delete-btn";
+    deleteBtn.addEventListener("click",()=>{
+      closeAdDetails();
+      deleteOwnAd(ad);
+    });
+
+    actions.append(editBtn,deleteBtn);
+  }
+
+  document.getElementById("adDetailsModal").classList.add("open");
   document.body.style.overflow = "hidden";
 }
 
 /* إغلاق تفاصيل الإعلان */
 function closeAdDetails(){
+  const modal = document.getElementById("adDetailsModal");
+
   if(document.getElementById("imageViewer").classList.contains("open")){
     closeImageViewer();
   }
 
-  document.getElementById("adModal").classList.remove("open");
+  modal.classList.remove("open");
+
+  const video = document.querySelector("#modalVideoBox video");
+  if(video){
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+  }
+
+  document.getElementById("modalVideoBox").innerHTML = "";
+  currentAd = null;
   currentViewerImages = [];
   currentViewerIndex = 0;
   document.body.style.overflow = "";
 }
 
-document.getElementById("closeAdModal").addEventListener("click",closeAdDetails);
+/* أزرار إغلاق التفاصيل */
+document.getElementById("closeAdDetails").addEventListener(
+  "click",closeAdDetails
+);
 
-document.getElementById("adModal").addEventListener("click",function(e){
-  if(e.target === this) closeAdDetails();
-});
-
-/* أزرار لوحة المفاتيح */
-document.addEventListener("keydown",function(e){
-  const viewer = document.getElementById("imageViewer");
-
-  if(viewer.classList.contains("open")){
-    if(e.key === "Escape"){
-      e.stopPropagation();
-      closeImageViewer();
-    }else if(e.key === "ArrowLeft"){
-      changeViewerImage(-1);
-    }else if(e.key === "ArrowRight"){
-      changeViewerImage(1);
-    }
-    return;
-  }
-
-  if(e.key === "Escape"){
+document.getElementById("adDetailsModal").addEventListener("click",function(e){
+  if(e.target === this){
     closeAdDetails();
   }
 });
@@ -744,7 +645,8 @@ function renderAds(){
   empty.style.display = filtered.length ? "none" : "block";
 
   if(!filtered.length){
-    empty.textContent = "ما فماش إعلانات حالياً. كن أول من يضيف إعلاناً!";
+    empty.textContent =
+      "ما فماش إعلانات حالياً. كن أول من يضيف إعلاناً!";
   }
 
   filtered.forEach(ad=>{
@@ -752,8 +654,12 @@ function renderAds(){
     card.className = "card ad-card";
     card.setAttribute("role","button");
     card.setAttribute("tabindex","0");
-    card.setAttribute("aria-label","افتح تفاصيل الإعلان: " + (ad.title || ""));
+    card.setAttribute(
+      "aria-label",
+      "افتح تفاصيل الإعلان: " + (ad.title || "")
+    );
 
+    /* صورة الإعلان */
     const photoUrls = getAdImages(ad);
 
     if(photoUrls.length){
@@ -762,9 +668,11 @@ function renderAds(){
       photo.src = photoUrls[0];
       photo.alt = "صورة " + (ad.title || "الإعلان");
       photo.loading = "lazy";
+
       photo.onerror = function(){
         this.style.display = "none";
       };
+
       card.appendChild(photo);
     }
 
@@ -776,7 +684,7 @@ function renderAds(){
 
     const price = document.createElement("p");
     price.className = "price";
-    price.textContent = ad.price + " د.ت";
+    price.textContent = (ad.price ?? "") + " د.ت";
 
     const location = document.createElement("p");
     location.textContent = "📍 " + (ad.location || "");
@@ -786,13 +694,22 @@ function renderAds(){
 
     const phoneNotice = document.createElement("p");
     phoneNotice.className = "muted";
-    phoneNotice.textContent = "🔒 رقم الهاتف متاح بعد تفعيل نظام الاشتراكات.";
+    phoneNotice.textContent =
+      "🔒 رقم الهاتف متاح بعد تفعيل نظام الاشتراكات.";
 
     const hint = document.createElement("p");
     hint.className = "muted";
     hint.textContent = "اضغط لعرض تفاصيل الإعلان";
 
-    card.append(title,category,price,location,description,phoneNotice,hint);
+    card.append(
+      title,
+      category,
+      price,
+      location,
+      description,
+      phoneNotice,
+      hint
+    );
 
     if(photoUrls.length){
       const count = document.createElement("p");
@@ -801,8 +718,17 @@ function renderAds(){
       card.appendChild(count);
     }
 
+    /* فتح التفاصيل */
     card.addEventListener("click",()=>openAdDetails(ad));
-    // أزرار صاحب الإعلان فقط
+
+    card.addEventListener("keydown",e=>{
+      if(e.key === "Enter" || e.key === " "){
+        e.preventDefault();
+        openAdDetails(ad);
+      }
+    });
+
+    /* أزرار صاحب الإعلان */
     if(currentUser && String(ad.user_id) === String(currentUser.id)){
       const actions = document.createElement("div");
       actions.className = "admin-actions";
@@ -828,16 +754,15 @@ function renderAds(){
       actions.append(editBtn,deleteBtn);
       card.appendChild(actions);
     }
-    card.addEventListener("keydown",e=>{
-      if(e.key === "Enter" || e.key === " "){
-        e.preventDefault();
-        openAdDetails(ad);
-      }
-    });
 
     list.appendChild(card);
   });
 }
+
+</script>
+
+<script>
+
 /* تعديل إعلان صاحبه */
 async function editOwnAd(ad){
   if(!currentUser || String(ad.user_id) !== String(currentUser.id)){
@@ -935,6 +860,8 @@ async function deleteOwnAd(ad){
 
   alert("تم حذف الإعلان بنجاح.");
 }
+
+/* تصفية الإعلانات حسب القسم */
 function filterCategory(category){
   selectedCategory = category;
   document.getElementById("search").value = "";
@@ -942,9 +869,10 @@ function filterCategory(category){
   document.getElementById("ads").scrollIntoView({behavior:"smooth"});
 }
 
+/* البحث */
 document.getElementById("search").addEventListener("input",renderAds);
 
-/* التصاور والمعاينة */
+/* معاينة الصور */
 function clearPreviews(){
   previewUrls.forEach(url=>URL.revokeObjectURL(url));
   previewUrls = [];
@@ -956,11 +884,8 @@ imagesInput.addEventListener("change",function(){
   selectedImages = Array.from(this.files || []);
 
   if(selectedImages.length > 5){
-        selectedImages = selectedImages.slice(0,5);
-    showMessage(document.getElementById("photoStatus"),"اخترنا أول 5 تصاور فقط. الحد الأقصى هو 5.");
-  }else{
-    document.getElementById("photoStatus").textContent =
-      selectedImages.length + " تصويرة مختارة.";
+    selectedImages = selectedImages.slice(0,5);
+    showMessage(formStatus,"اخترنا أول 5 تصاور فقط. الحد الأقصى هو 5.");
   }
 
   const allowedTypes = ["image/jpeg","image/png","image/webp"];
@@ -970,7 +895,7 @@ imagesInput.addEventListener("change",function(){
       selectedImages = [];
       imagesInput.value = "";
       clearPreviews();
-      showMessage(document.getElementById("photoStatus"),"استعمل تصاور JPG أو PNG أو WEBP فقط.",true);
+      showMessage(formStatus,"استعمل تصاور JPG أو PNG أو WEBP فقط.",true);
       return;
     }
 
@@ -978,7 +903,7 @@ imagesInput.addEventListener("change",function(){
       selectedImages = [];
       imagesInput.value = "";
       clearPreviews();
-      showMessage(document.getElementById("photoStatus"),"حجم كل تصويرة لازم يكون أقل من 5 ميغابايت.",true);
+      showMessage(formStatus,"حجم كل تصويرة لازم يكون أقل من 5 ميغابايت.",true);
       return;
     }
 
@@ -986,15 +911,24 @@ imagesInput.addEventListener("change",function(){
     previewUrls.push(url);
     addPhotoToGrid(previewGrid,url,file.name);
   }
+
+  showMessage(
+    formStatus,
+    selectedImages.length + " تصويرة مختارة."
+  );
 });
 
-/* رفع التصاور */
+/* رفع صور الإعلان إلى Supabase Storage */
 async function uploadAdImages(files){
   const uploadedUrls = [];
 
   for(const file of files){
     const extension = file.name.split(".").pop().toLowerCase();
-    const safeExtension = ["jpg","jpeg","png","webp"].includes(extension) ? extension : "jpg";
+
+    const safeExtension =
+      ["jpg","jpeg","png","webp"].includes(extension)
+      ? extension
+      : "jpg";
 
     const uniqueName = (
       typeof crypto !== "undefined" && crypto.randomUUID
@@ -1002,7 +936,8 @@ async function uploadAdImages(files){
         : Date.now() + "-" + Math.random().toString(36).slice(2)
     );
 
-    const path = currentUser.id + "/" + uniqueName + "." + safeExtension;
+    const path =
+      currentUser.id + "/" + uniqueName + "." + safeExtension;
 
     const {error} = await supabaseClient.storage
       .from("ad-photos")
@@ -1024,17 +959,21 @@ async function uploadAdImages(files){
   return uploadedUrls;
 }
 
-/* إنشاء حساب */
+</script>
+
+<script>
+
+/* إنشاء حساب جديد */
 document.getElementById("signupBtn").addEventListener("click",async()=>{
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
+  const email = document.getElementById("signupEmail").value.trim();
+  const password = document.getElementById("signupPassword").value;
+  const btn = document.getElementById("signupBtn");
 
   if(!email || password.length < 6){
     showMessage(authStatus,"اكتب بريدك الإلكتروني وكلمة سر من 6 أحرف على الأقل.",true);
     return;
   }
 
-  const btn = document.getElementById("signupBtn");
   btn.disabled = true;
 
   try{
@@ -1065,21 +1004,21 @@ document.getElementById("signupBtn").addEventListener("click",async()=>{
 
 /* تسجيل الدخول */
 document.getElementById("loginBtn").addEventListener("click",async()=>{
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+  const btn = document.getElementById("loginBtn");
 
   if(!email || !password){
     showMessage(authStatus,"اكتب البريد الإلكتروني وكلمة السر.",true);
     return;
   }
 
-  const btn = document.getElementById("loginBtn");
   btn.disabled = true;
 
   try{
     const {data,error} = await supabaseClient.auth.signInWithPassword({
       email,
-            password
+      password
     });
 
     if(error) throw error;
@@ -1095,17 +1034,27 @@ document.getElementById("loginBtn").addEventListener("click",async()=>{
   }
 });
 
-/* استرجاع كلمة السر */
-document.getElementById("resetPasswordBtn").addEventListener("click",async()=>{
-  const email = document.getElementById("email").value.trim();
+/* إظهار استرجاع كلمة السر */
+document.getElementById("forgotPasswordBtn").addEventListener("click",()=>{
+  const box = document.getElementById("recoveryBox");
+  box.style.display = box.style.display === "block" ? "none" : "block";
+
+  document.getElementById("recoveryEmail").value =
+    document.getElementById("loginEmail").value.trim();
+
+  box.scrollIntoView({behavior:"smooth"});
+});
+
+/* إرسال رابط استرجاع كلمة السر */
+document.getElementById("sendRecoveryBtn").addEventListener("click",async()=>{
+  const email = document.getElementById("recoveryEmail").value.trim();
+  const btn = document.getElementById("sendRecoveryBtn");
 
   if(!email){
-    showMessage(authStatus,"اكتب بريدك الإلكتروني أولاً، ثم اضغط نسيت كلمة السر.",true);
-    document.getElementById("email").focus();
+    showMessage(authStatus,"اكتب البريد الإلكتروني أولاً.",true);
     return;
   }
 
-  const btn = document.getElementById("resetPasswordBtn");
   btn.disabled = true;
 
   try{
@@ -1115,7 +1064,7 @@ document.getElementById("resetPasswordBtn").addEventListener("click",async()=>{
 
     if(error) throw error;
 
-    showMessage(authStatus,"تم طلب رابط استرجاع كلمة السر. تفقد بريدك الإلكتروني واضغط على الرابط، ثم ارجع إلى Souki TN لتعيين كلمة سر جديدة ❤️");
+    showMessage(authStatus,"تم إرسال رابط استرجاع كلمة السر. تفقد بريدك الإلكتروني واتبع التعليمات.");
 
   }catch(error){
     showMessage(authStatus,error.message,true);
@@ -1123,40 +1072,252 @@ document.getElementById("resetPasswordBtn").addEventListener("click",async()=>{
     btn.disabled = false;
   }
 });
-
 /* حفظ كلمة السر الجديدة */
-document.getElementById("savePasswordBtn").addEventListener("click",async()=>{
-  const password = document.getElementById("newPassword").value;
-  const confirmPassword = document.getElementById("confirmPassword").value;
+document.getElementById("saveNewPasswordBtn").addEventListener("click", async()=>{
+  const password = document.getElementById("newPassword").value.trim();
+  const btn = document.getElementById("saveNewPasswordBtn");
 
-  if(password.length < 6){
-    showMessage(authStatus,"كلمة السر لازم تكون 6 أحرف على الأقل.",true);
+  if(password.length < 8){
+    showMessage(authStatus,"كلمة السر لازم تكون 8 أحرف على الأقل.",true);
     return;
   }
 
-  if(password !== confirmPassword){
-    showMessage(authStatus,"كلمتا السر غير متطابقتين.",true);
-    return;
-  }
-
-  const btn = document.getElementById("savePasswordBtn");
   btn.disabled = true;
 
   try{
-    const {data,error} = await supabaseClient.auth.updateUser({
-      password:password
+    const {error} = await supabaseClient.auth.updateUser({
+      password: password
     });
 
     if(error) throw error;
 
-    recoveryMode = false;
-    document.getElementById("recoveryBox").style.display = "none";
     document.getElementById("newPassword").value = "";
-    document.getElementById("confirmPassword").value = "";
+    document.getElementById("newPasswordBox").style.display = "none";
 
-    updateAccount(data.user);
-    await checkAdminAccess(data.user);
-    showMessage(authStatus,"تم تغيير كلمة السر بنجاح ❤️ يمكنك الآن الدخول إلى حسابك.");
+    showMessage(authStatus,"تم تغيير كلمة السر بنجاح ❤️");
+
+  }catch(error){
+    showMessage(authStatus,error.message,true);
+  }finally{
+    btn.disabled = false;
+  }
+});
+/* التحقق من صلاحيات المدير */
+async function checkAdminAccess(user){
+  const version = ++authCheckVersion;
+  isAdmin = false;
+
+  const section = document.getElementById("admin");
+  const navLink = document.getElementById("adminNav");
+  const box = document.getElementById("adminAdsList");
+
+  section.style.display = "none";
+  navLink.style.display = "none";
+  box.innerHTML = "";
+
+  if(!user) return;
+
+  try{
+    const {data,error} = await supabaseClient
+      .from("profiles")
+      .select("is_admin")
+      .eq("id",user.id)
+      .maybeSingle();
+
+    if(version !== authCheckVersion) return;
+    if(!currentUser || currentUser.id !== user.id) return;
+    if(error) throw error;
+
+    isAdmin = data?.is_admin === true;
+
+    if(isAdmin){
+      section.style.display = "block";
+      navLink.style.display = "inline";
+      await loadAdminAds();
+    }
+
+  }catch(error){
+    isAdmin = false;
+    section.style.display = "none";
+    navLink.style.display = "none";
+    console.error("Admin check:",error);
+  }
+}
+
+/* تحميل إعلانات لوحة الإدارة */
+async function loadAdminAds(){
+  if(!isAdmin || !currentUser) return;
+
+  const box = document.getElementById("adminAdsList");
+  box.innerHTML = "جاري تحميل الإعلانات...";
+
+  try{
+    const {data,error} = await supabaseClient
+      .from("ads")
+      .select("id,title,category,price,location,description,created_at,images,user_id")
+      .order("created_at",{ascending:false});
+
+    if(error) throw error;
+    if(!isAdmin) return;
+
+    box.innerHTML = "";
+
+    const status = document.createElement("p");
+    status.className = "admin-badge";
+    status.textContent = "عدد الإعلانات: " + (data?.length || 0);
+    box.appendChild(status);
+
+    if(!data || !data.length){
+      box.append("لا توجد إعلانات حالياً.");
+      return;
+    }
+
+    data.forEach(ad=>{
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const title = document.createElement("h3");
+      title.textContent = ad.title || "إعلان دون عنوان";
+
+      const price = document.createElement("p");
+      price.textContent = "السعر: " + (ad.price ?? "") + " د.ت";
+
+      const location = document.createElement("p");
+      location.textContent = "المكان: " + (ad.location || "");
+
+      const actions = document.createElement("div");
+      actions.className = "admin-actions";
+
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.textContent = "تعديل العنوان والسعر";
+      edit.addEventListener("click",()=>editAdminAd(ad));
+
+      const del = document.createElement("button");
+      del.type = "button";
+      del.textContent = "حذف الإعلان";
+      del.className = "delete-btn";
+      del.addEventListener("click",()=>deleteAdminAd(ad));
+
+      actions.append(edit,del);
+      card.append(title,price,location,actions);
+      box.appendChild(card);
+    });
+
+  }catch(error){
+    box.textContent = "تعذّر تحميل الإعلانات: " + error.message;
+  }
+}
+
+/* تعديل إعلان من لوحة الإدارة */
+async function editAdminAd(ad){
+  if(!isAdmin || !currentUser) return;
+
+  const title = prompt("عنوان الإعلان:",ad.title || "");
+  if(title === null) return;
+
+  const priceText = prompt("السعر بالدينار:",String(ad.price ?? ""));
+  if(priceText === null) return;
+
+  const price = Number(priceText);
+
+  if(!title.trim() || !Number.isFinite(price) || price < 0){
+    alert("تثبت من العنوان والسعر.");
+    return;
+  }
+
+  try{
+    const {error} = await supabaseClient
+      .from("ads")
+      .update({title:title.trim(),price})
+      .eq("id",ad.id);
+
+    if(error) throw error;
+
+    alert("تم تعديل الإعلان بنجاح.");
+    await loadAdminAds();
+    await loadAds();
+
+  }catch(error){
+    alert("فشل التعديل: " + error.message);
+  }
+}
+
+/* حذف إعلان من لوحة الإدارة */
+async function deleteAdminAd(ad){
+  if(!isAdmin || !currentUser) return;
+
+  if(!confirm("متأكد تحب تحذف الإعلان: " + ad.title + " ؟")) return;
+
+  try{
+    const {error} = await supabaseClient
+      .from("ads")
+      .delete()
+      .eq("id",ad.id);
+
+    if(error) throw error;
+
+    alert("تم حذف الإعلان.");
+    await loadAdminAds();
+    await loadAds();
+
+  }catch(error){
+    alert("فشل الحذف: " + error.message);
+  }
+}
+
+/* تحديث لوحة الإدارة */
+document.getElementById("refreshAdminBtn").addEventListener(
+  "click",loadAdminAds
+);
+
+/* تحميل الإعلانات العامة */
+async function loadAds(){
+  loading.style.display = "block";
+  empty.style.display = "none";
+
+  try{
+    const {data,error} = await supabaseClient
+      .from("ads_public")
+      .select("*")
+      .order("created_at",{ascending:false});
+
+    if(error) throw error;
+
+    ads = data || [];
+    renderAds();
+
+  }catch(error){
+    empty.style.display = "block";
+    empty.textContent = "خطأ في تحميل الإعلانات: " + error.message;
+  }finally{
+    loading.style.display = "none";
+  }
+}
+
+</script>
+
+<script>
+
+/* تسجيل الخروج */
+document.getElementById("logoutBtn").addEventListener("click",async()=>{
+  const btn = document.getElementById("logoutBtn");
+  btn.disabled = true;
+
+  try{
+    const {error} = await supabaseClient.auth.signOut();
+    if(error) throw error;
+
+    updateAccount(null);
+    isAdmin = false;
+    authCheckVersion++;
+
+    document.getElementById("admin").style.display = "none";
+    document.getElementById("adminNav").style.display = "none";
+    document.getElementById("adminAdsList").innerHTML = "";
+
+    showMessage(authStatus,"تم تسجيل الخروج بنجاح.");
+    renderAds();
 
   }catch(error){
     showMessage(authStatus,error.message,true);
@@ -1165,90 +1326,7 @@ document.getElementById("savePasswordBtn").addEventListener("click",async()=>{
   }
 });
 
-/* تسجيل الخروج */
-document.getElementById("logoutBtn").addEventListener("click",async()=>{
-  const {error} = await supabaseClient.auth.signOut();
-
-  if(error){
-    showMessage(authStatus,error.message,true);
-    return;
-  }
-
-  updateAccount(null);
-  isAdmin = false;
-  document.getElementById("admin").style.display = "none";
-  document.getElementById("adminNav").style.display = "none";
-  document.getElementById("adminAdsList").innerHTML = "";
-  showMessage(authStatus,"تم تسجيل الخروج.");
-});
-
-/* الاشتراكات */
-document.querySelectorAll(".subscription-button").forEach(button=>{
-  button.addEventListener("click",async function(event){
-    event.preventDefault();
-    event.stopPropagation();
-
-    const statusBox = document.getElementById("subscriptionStatus");
-
-    if(!supabaseClient){
-      showMessage(statusBox,"التطبيق لم يتصل بقاعدة البيانات بعد. حدّث الصفحة وحاول مجدداً.",true);
-      return;
-    }
-
-    if(!currentUser){
-      showMessage(statusBox,"يلزمك تسجيل الدخول أولاً لطلب الاشتراك.",true);
-      document.getElementById("account").scrollIntoView({behavior:"smooth"});
-      return;
-    }
-
-    if(this.disabled) return;
-
-    const amount = Number(this.dataset.amount);
-
-    const plans = {
-      500: "24hours",
-      5000: "7days",
-      10000: "30days"
-    };
-
-    const plan = plans[amount];
-
-    if(!plan){
-      showMessage(statusBox,"معلومات الباقة غير صحيحة.",true);
-      return;
-    }
-
-    const oldText = this.textContent;
-    this.disabled = true;
-    this.textContent = "جاري تسجيل الطلب...";
-
-    try{
-      showMessage(statusBox,"جاري تسجيل طلب الاشتراك... الرجاء الانتظار.");
-
-      const {error} = await supabaseClient
-        .from("subscriptions")
-        .insert([{
-          user_id: currentUser.id,
-          plan: plan,
-          amount_millimes: amount,
-          status: "pending"
-        }]);
-
-      if(error) throw error;
-
-      showMessage(statusBox,"❤️ تم تسجيل طلب الاشتراك بنجاح!\nطلبك في انتظار تأكيد الدفع.\nلم يتم خصم أي مبلغ من حسابك.");
-
-    }catch(error){
-      console.error("Subscription error:",error);
-      showMessage(statusBox,"تعذّر تسجيل طلب الاشتراك:\n" + (error.message || "خطأ غير معروف"),true);
-    }finally{
-      this.disabled = false;
-      this.textContent = oldText;
-    }
-  });
-});
-
-/* نشر إعلان */
+/* نشر إعلان جديد */
 document.getElementById("adForm").addEventListener("submit",async function(e){
   e.preventDefault();
 
@@ -1258,25 +1336,54 @@ document.getElementById("adForm").addEventListener("submit",async function(e){
     return;
   }
 
+  const videoFile = document.getElementById("adVideo").files[0];
+
+  if(videoFile){
+    showMessage(
+      formStatus,
+      "رفع الفيديو لم يتفعّل بعد. نكملو إعداد التخزين في Supabase قبل استعماله.",
+      true
+    );
+    return;
+  }
+
+  const title = document.getElementById("adTitle").value.trim();
+  const category = document.getElementById("adCategory").value;
+  const price = Number(document.getElementById("adPrice").value);
+  const location = document.getElementById("adLocation").value.trim();
+  const phone = document.getElementById("adPhone").value.trim();
+  const description = document.getElementById("adDescription").value.trim();
+
+  if(!title || !category || !location || !phone || !description){
+    showMessage(formStatus,"تثبت من تعمير جميع الخانات المطلوبة.",true);
+    return;
+  }
+
+  if(!Number.isFinite(price) || price < 0){
+    showMessage(formStatus,"السعر غير صحيح.",true);
+    return;
+  }
+
+  if(selectedImages.length > 5){
+    showMessage(formStatus,"الحد الأقصى هو 5 تصاور.",true);
+    return;
+  }
+
   publishBtn.disabled = true;
   publishBtn.textContent = "جاري النشر...";
 
   try{
-    if(selectedImages.length > 5){
-      throw new Error("الحد الأقصى هو 5 تصاور.");
-    }
-
-    showMessage(formStatus,"جاري رفع التصاور...");
+    showMessage(formStatus,"جاري رفع الصور...");
 
     const imageUrls = await uploadAdImages(selectedImages);
 
-    const ad = {
-      title:document.getElementById("title").value.trim(),
-      category:document.getElementById("category").value,
-      price:Number(document.getElementById("price").value),
-      location:document.getElementById("location").value.trim(),
-      phone:document.getElementById("phone").value.trim(),
-      description:document.getElementById("description").value.trim(),
+    const newAd = {
+      title,
+      category,
+      price,
+      location,
+      phone,
+      description,
       user_id:currentUser.id,
       images:imageUrls
     };
@@ -1285,38 +1392,45 @@ document.getElementById("adForm").addEventListener("submit",async function(e){
 
     const {error} = await supabaseClient
       .from("ads")
-      .insert([ad]);
+      .insert([newAd]);
 
     if(error) throw error;
 
     this.reset();
-    selectedCategory = "";
     selectedImages = [];
     clearPreviews();
 
-    document.getElementById("photoStatus").textContent =
-      "تنجم تختار حتى 5 تصاور، حجم كل تصويرة ما يفوتش 5 ميغابايت.";
+    document.getElementById("videoStatus").textContent =
+      "إضافة الفيديو ستُفعّل بعد إعداد التخزين في Supabase.";
 
-    showMessage(formStatus,"تم نشر إعلانك وتصاورو بنجاح ❤️");
+    showMessage(formStatus,"تم نشر إعلانك بنجاح ❤️");
+
     await loadAds();
 
-    if(isAdmin) await loadAdminAds();
+    if(isAdmin){
+      await loadAdminAds();
+    }
 
     document.getElementById("ads").scrollIntoView({behavior:"smooth"});
 
   }catch(error){
-    console.error(error);
-    showMessage(formStatus,error.message || "تعذّر نشر الإعلان.",true);
+    console.error("Publish error:",error);
+    showMessage(
+      formStatus,
+      "تعذّر نشر الإعلان: " + (error.message || "خطأ غير معروف"),
+      true
+    );
   }finally{
     publishBtn.disabled = !currentUser;
     publishBtn.textContent = "نشر الإعلان";
   }
 });
 
-/* تشغيل التطبيق */
+
+/* تشغيل التطبيق والاتصال بـ Supabase */
 async function start(){
   if(!window.supabase){
-    throw new Error("لم يتم تحميل مكتبة Supabase. تحقق من الإنترنت.");
+    throw new Error("لم يتم تحميل مكتبة Supabase. تحقق من اتصال الإنترنت.");
   }
 
   supabaseClient = window.supabase.createClient(
@@ -1324,37 +1438,60 @@ async function start(){
     SUPABASE_KEY
   );
 
+  supabaseClient.auth.onAuthStateChange((event,session)=>{
+    const activeUser = session ? session.user : null;
+
+    updateAccount(activeUser);
+
+    if(!activeUser){
+      isAdmin = false;
+      document.getElementById("admin").style.display = "none";
+      document.getElementById("adminNav").style.display = "none";
+      document.getElementById("adminAdsList").innerHTML = "";
+    }
+
+    if(event === "PASSWORD_RECOVERY"){
+      document.getElementById("newPasswordBox").style.display = "block";
+
+      document.getElementById("newPasswordBox").scrollIntoView({
+        behavior:"smooth"
+      });
+
+      showMessage(
+        authStatus,
+        "أدخل كلمة السر الجديدة واحفظها."
+      );
+    }
+
+    if(event !== "INITIAL_SESSION"){
+      checkAdminAccess(activeUser);
+    }
+
+    renderAds();
+  });
+
   const {data,error} = await supabaseClient.auth.getSession();
 
   if(error) throw error;
 
-  updateAccount(data.session ? data.session.user : null);
-  await checkAdminAccess(data.session ? data.session.user : null);
+  const user = data.session ? data.session.user : null;
 
-  supabaseClient.auth.onAuthStateChange((event,session)=>{
-    updateAccount(session ? session.user : null);
-
-    if(event === "PASSWORD_RECOVERY"){
-      recoveryMode = true;
-      document.getElementById("recoveryBox").style.display = "block";
-      document.getElementById("loggedOut").style.display = "none";
-      document.getElementById("loggedIn").style.display = "none";
-      document.getElementById("recoveryBox").scrollIntoView({behavior:"smooth"});
-      showMessage(authStatus,"أهلاً بك. اكتب كلمة السر الجديدة مرتين.");
-    }
-
-    checkAdminAccess(session ? session.user : null);
-  });
+  updateAccount(user);
+  await checkAdminAccess(user);
 
   await loadAds();
 }
 
+
+/* بدء التطبيق */
 start().catch(error=>{
+  console.error("Souki TN startup error:",error);
+
   loading.style.display = "none";
   empty.style.display = "block";
   empty.textContent = "خطأ في الاتصال: " + error.message;
-  console.error(error);
 });
+
 </script>
 </body>
 </html>
